@@ -15,9 +15,17 @@ export type ContextAnalysis = {
   explanation: string
 }
 
+export type AttackStage = {
+  stage: string
+  signal: string
+  explanation: string
+  evidence?: string
+}
+
 export type AnalysisResult = {
   input: string
   context: ContextAnalysis
+  attackChainStages: AttackStage[]
   score: number
   riskLevel: RiskLevel
   indicators: Indicator[]
@@ -89,11 +97,19 @@ export function analyzeMessage(input: string): AnalysisResult {
   const hasPayment = indicators.some((item) => item.key === 'advance-payment' || item.key === 'financial-info')
   const hasLink = indicators.some((item) => item.key === 'phishing' || item.key === 'short-link' || item.key === 'insecure-link')
   const hasCredential = indicators.some((item) => item.key === 'credentials')
-  const attackChain = indicators.length < 2 ? [] : hasJob && hasPayment ? ['FAKE JOB CLAIM', 'RECRUITER CONTACT', 'PAYMENT REQUEST', 'POTENTIAL FINANCIAL LOSS'] : hasCredential && hasLink ? ['IMPERSONATION', 'URGENT WARNING', 'PHISHING LINK', 'CREDENTIAL THEFT RISK'] : ['UNEXPECTED CONTACT', 'PRESSURE OR INCENTIVE', 'SENSITIVE REQUEST', 'POTENTIAL LOSS']
+  const indicatorEvidence = (keys: string[]) => indicators.find((item) => keys.includes(item.key))?.evidence
+  const attackChainStages: AttackStage[] = []
+  if (indicators.length > 0) attackChainStages.push({ stage: 'CONTACT', signal: hasJob ? 'Fake job message' : 'Unexpected contact', explanation: 'An unsolicited message opens the interaction and creates the first opportunity for manipulation.', evidence: text.slice(0, 90) })
+  if (indicators.some((item) => item.key === 'impersonation')) attackChainStages.push({ stage: 'TRUST / IMPERSONATION', signal: 'Recruiter, bank, authority, or support identity invoked', explanation: 'The sender borrows a trusted identity to make the request feel legitimate.', evidence: indicatorEvidence(['impersonation']) })
+  if (indicators.some((item) => item.key === 'urgency')) attackChainStages.push({ stage: 'URGENCY', signal: 'Pressure to act quickly', explanation: 'Time pressure discourages independent verification and increases impulsive decisions.', evidence: indicatorEvidence(['urgency']) })
+  if (indicators.some((item) => ['advance-payment', 'financial-info', 'credentials', 'phishing', 'malware'].includes(item.key))) attackChainStages.push({ stage: 'REQUEST', signal: hasJob ? 'Registration fee or bank details requested' : 'Sensitive action requested', explanation: 'The interaction shifts from a claim or warning to a concrete action from the recipient.', evidence: indicatorEvidence(['advance-payment', 'financial-info', 'credentials', 'phishing', 'malware']) })
+  if (hasPayment || hasCredential || hasLink) attackChainStages.push({ stage: hasCredential || hasLink ? 'PAYMENT / CREDENTIALS / OTP' : 'PAYMENT', signal: hasCredential ? 'OTP, password, or PIN requested' : hasPayment ? 'Money or financial details requested' : 'Link or login action requested', explanation: hasCredential ? 'Sharing authentication secrets can enable account takeover.' : hasPayment ? 'Payment or bank details can lead to direct financial loss.' : 'A link can lead to a lookalike page that collects information.', evidence: indicatorEvidence(['credentials', 'financial-info', 'advance-payment', 'phishing', 'short-link']) })
+  if (attackChainStages.length >= 2) attackChainStages.push({ stage: 'POTENTIAL LOSS', signal: hasCredential ? 'Potential account takeover' : hasPayment ? 'Potential financial loss' : 'Potential data or access loss', explanation: 'This is a plausible outcome if the requested action is completed; it is not a claim that fraud has occurred.' })
+  const attackChain = attackChainStages.map((item) => item.signal)
   const action = riskLevel === 'HIGH' ? ['DO NOT PAY', hasCredential ? 'DO NOT SHARE OTP OR PASSWORDS' : 'DO NOT SHARE BANK DETAILS', hasLink ? 'DO NOT CLICK THE PROVIDED LINK' : 'STOP COMMUNICATION', 'VERIFY THROUGH AN OFFICIAL SOURCE', 'REPORT OR BLOCK THE SENDER IF APPROPRIATE'] : riskLevel === 'MEDIUM' ? ['VERIFY THE SENDER INDEPENDENTLY', hasLink ? 'DO NOT CLICK UNKNOWN LINKS' : 'PAUSE BEFORE RESPONDING', 'DO NOT SHARE SENSITIVE DETAILS YET', 'CONTACT THE ORGANIZATION USING AN OFFICIAL CHANNEL'] : ['NO MAJOR RISK WAS DETECTED', 'VERIFY SENSITIVE OR UNEXPECTED REQUESTS THROUGH NORMAL TRUSTED CHANNELS']
   const verification = hasJob ? ['Search for the company’s official careers page yourself.', 'Check whether the exact job and salary claim exists there.', 'Compare the recruiter name, email domain, and contact details with the official listing.', 'Verify using contact details obtained independently from the company website.', 'Never pay recruitment or registration fees before verification.'] : indicators.some((item) => item.key === 'impersonation') ? ['Open the bank, service, or organization’s official app or website manually.', 'Check the account, notice, or security alert inside that official channel.', 'Compare the sender, domain, and request with information published by the organization.', 'Contact the organization using an official number or contact page found independently.', 'Do not use links, phone numbers, or email addresses supplied by this message.'] : urls.length ? ['Check the domain spelling character by character.', 'Confirm whether HTTPS is present, but do not treat it as proof of legitimacy.', 'Look up the organization through an independently found official website.', 'Compare the page identity and contact information with trusted official sources.', 'Do not log in, pay, or submit details until the destination is independently verified.'] : hasPayment ? ['Verify the recipient identity through a separate trusted channel.', 'Confirm the transaction purpose, amount, and account details independently.', 'Compare the request with an official invoice, account, or support record.', 'Do not transfer money solely because of urgency.', 'Never use contact details supplied by the suspicious message.'] : ['Check the sender using an independently trusted contact.', 'Compare names, domains, amounts, and requested actions with official information.', 'Do not click links or share sensitive details until verified.', 'Never use contact details supplied by the suspicious message.']
   const context = detectContext(text, indicators, urls)
-  return { input: text, context, score, riskLevel, indicators, attackChain, action, verification, urls, summary: indicators.length ? `${indicators.length} signal${indicators.length === 1 ? '' : 's'} found. These do not prove fraud, but they are reasons to pause and verify.` : 'No strong risk indicators were detected by the current rules. This is not a guarantee that the message is safe.' }
+  return { input: text, context, attackChainStages, score, riskLevel, indicators, attackChain, action, verification, urls, summary: indicators.length ? `${indicators.length} signal${indicators.length === 1 ? '' : 's'} found. These do not prove fraud, but they are reasons to pause and verify.` : 'No strong risk indicators were detected by the current rules. This is not a guarantee that the message is safe.' }
 }
 
 export function extractUrlDetails(input: string) {
