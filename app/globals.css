@@ -9,6 +9,10 @@
 @layer base {
   * { box-sizing: border-box; }
   body { margin: 0; background: #f6f8fa; color: #14202b; }
+  button, input, textarea, select { font: inherit; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #f4c97a; outline-offset: 2px; }
+  textarea { resize: vertical; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
 }
 
 .risk-high { background: #fff1ee; border-color: #e7b9ae; color: #963f34; }
