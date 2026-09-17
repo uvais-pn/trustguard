@@ -12,6 +12,7 @@
   button, input, textarea, select { font: inherit; }
   button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #f4c97a; outline-offset: 2px; }
   textarea { resize: vertical; }
+  main > section:nth-of-type(n + 3) { content-visibility: auto; contain-intrinsic-size: 420px; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
 }
 
