@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Before You Pay — Verify before you act',
+  title: 'TRUSTGUARD — Pause. Verify. Protect.',
   description: 'Evidence-based scam risk explanations and safe verification guidance before you pay or click.',
   generator: 'v0.app',
   icons: {
