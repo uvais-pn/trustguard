@@ -59,6 +59,8 @@ export function analyzeMessage(input: string): AnalysisResult {
   if (urls.some((url) => urlShorteners.test(url)) && !indicators.some((item) => item.key === 'short-link')) {
     indicators.push({ key: 'short-link', label: 'Shortened URL', reason: 'The destination is hidden behind a redirect, so its domain cannot be checked at a glance.', points: 15, tone: 'warning', evidence: urls.find((url) => urlShorteners.test(url)) ?? urls[0] })
   }
+  const urlDetails = extractUrlDetails(text)
+  if (urlDetails.some((item) => item.ipAddress || item.suspiciousCharacters.length || item.excessiveSubdomains || item.organizationMismatch || item.suspiciousKeywords.length >= 2)) indicators.push({ key: 'suspicious-url', label: 'Potentially suspicious URL characteristics', reason: 'The URL has structural or wording characteristics that deserve independent verification.', points: 20, tone: 'warning', evidence: urlDetails[0].url })
   const score = Math.min(100, indicators.reduce((total, item) => total + item.points, 0))
   const riskLevel: RiskLevel = score >= 60 ? 'HIGH' : score >= 30 ? 'MEDIUM' : 'LOW'
   const hasJob = indicators.some((item) => item.key === 'job')
@@ -72,5 +74,5 @@ export function analyzeMessage(input: string): AnalysisResult {
 }
 
 export function extractUrlDetails(input: string) {
-  return (input.match(urlPattern) ?? []).map((url) => { try { return { url, domain: new URL(url.startsWith('www.') ? `https://${url}` : url).hostname, https: /^https:\/\//i.test(url), shortened: urlShorteners.test(url) } } catch { return { url, domain: 'Could not parse domain', https: false, shortened: false } } })
+  return (input.match(urlPattern) ?? []).map((url) => { try { const parsed = new URL(url.startsWith('www.') ? `https://${url}` : url); const domain = parsed.hostname; const suspiciousKeywords = ['login', 'verify', 'secure', 'update', 'account', 'wallet', 'claim', 'prize', 'refund'].filter((word) => `${domain}${parsed.pathname}`.toLowerCase().includes(word)); const suspiciousCharacters = /@|xn--|%[0-9a-f]{2}|-{2,}/i.test(url) ? ['@, punycode, encoded, or repeated-hyphen pattern'] : []; const subdomains = domain.split('.').filter(Boolean).length - 2; return { url, domain, https: /^https:\/\//i.test(url), shortened: urlShorteners.test(url), ipAddress: /^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(domain), suspiciousKeywords, suspiciousCharacters, excessiveSubdomains: Math.max(0, subdomains) > 2, organizationMismatch: /^(?:secure|login|verify|support|account)[-.]/i.test(domain) ? 'Domain begins with a trust-signaling label; verify the organization independently.' : '' } } catch { return { url, domain: 'Could not parse domain', https: false, shortened: false } } })
 }
