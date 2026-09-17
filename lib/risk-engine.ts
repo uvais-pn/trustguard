@@ -9,8 +9,15 @@ export type Indicator = {
   tone: 'critical' | 'warning'
 }
 
+export type ContextAnalysis = {
+  label: string
+  signals: string[]
+  explanation: string
+}
+
 export type AnalysisResult = {
   input: string
+  context: ContextAnalysis
   score: number
   riskLevel: RiskLevel
   indicators: Indicator[]
@@ -46,6 +53,21 @@ function evidenceFor(text: string, patterns: RegExp[]) {
   return text.slice(0, 80)
 }
 
+function detectContext(text: string, indicators: Indicator[], urls: string[]): ContextAnalysis {
+  const has = (key: string) => indicators.some((item) => item.key === key)
+  const signals = (items: string[]) => items.filter(Boolean)
+  if (has('job')) return { label: 'Job recruitment message', signals: signals([has('advance-payment') ? 'Registration or advance payment requested' : '', has('urgency') ? 'Urgency used' : '', has('financial-info') ? 'Banking information requested' : '', has('phishing') ? 'Link or verification flow included' : '']), explanation: 'Recruitment context becomes high risk when employment promises are paired with fees, pressure, links, or sensitive information requests.' }
+  if (has('impersonation') && (has('credentials') || has('phishing') || has('urgency'))) return { label: 'Account or security warning', signals: signals([has('urgency') ? 'Urgency or account threat used' : '', has('credentials') ? 'Credentials or OTP requested' : '', has('phishing') ? 'Verification link included' : '', 'Sender or domain not verified']), explanation: 'Security-warning context is risky because fear and urgency can push people toward fake login pages or sharing secrets.' }
+  if (has('advance-payment') || has('financial-info')) return { label: 'Payment or financial request', signals: signals([has('advance-payment') ? 'Payment or transfer requested' : '', has('financial-info') ? 'Banking or card information requested' : '', has('urgency') ? 'Pressure to act quickly' : '', urls.length ? 'Website or link involved' : '']), explanation: 'Financial context raises the stakes: a mistaken response can cause direct monetary loss or expose payment details.' }
+  if (/delivery|courier|parcel|refund|return|cashback/i.test(text)) return { label: 'Delivery or refund message', signals: signals([has('phishing') ? 'Link or verification flow included' : '', has('credentials') ? 'OTP or password requested' : '', has('financial-info') ? 'Payment information requested' : '', has('urgency') ? 'Urgency used' : '']), explanation: 'Delivery and refund messages are commonly used as believable pretexts for fake tracking pages, fees, or credential theft.' }
+  if (/investment|trading|crypto|mutual fund|profit|return on investment/i.test(text)) return { label: 'Investment or financial opportunity', signals: signals([has('reward') ? 'Unrealistic return or reward' : '', has('advance-payment') ? 'Payment requested' : '', has('financial-info') ? 'Financial details requested' : '', has('urgency') ? 'Pressure to act quickly' : '']), explanation: 'Investment context needs extra caution because guaranteed returns and rushed deposits can lead to financial loss.' }
+  if (/income tax|tax department|police|court|government|official notice|aadhaar|passport/i.test(text)) return { label: 'Government or authority message', signals: signals([has('impersonation') ? 'Authority or official identity invoked' : '', has('urgency') ? 'Threat of penalty or account action' : '', has('credentials') ? 'Secret credential requested' : '', has('phishing') ? 'Link included' : '']), explanation: 'Authority context can make threats feel legitimate, so verify through the official government website or office independently.' }
+  if (/instagram|facebook|whatsapp|telegram|social media|dm|direct message/i.test(text)) return { label: 'Social-media message', signals: signals([has('phishing') ? 'Link included' : '', has('credentials') ? 'Credential or OTP request' : '', has('advance-payment') ? 'Payment request' : '', has('reward') ? 'Prize or reward claim' : '']), explanation: 'Social-media context provides a low-friction path for impersonation, fake promotions, and account takeover attempts.' }
+  if (has('credentials')) return { label: 'Request for credentials or OTP', signals: signals(['OTP, password, PIN, or passcode requested', has('urgency') ? 'Urgency used' : '', has('phishing') ? 'Link included' : '']), explanation: 'Credentials and OTPs are authentication secrets. Legitimate organizations should not ask you to disclose them in a message.' }
+  if (has('phishing') || urls.length) return { label: 'Suspicious website or link', signals: signals([has('phishing') ? 'Verification or login language' : 'Link detected', has('short-link') ? 'Shortened URL' : '', 'Destination not independently verified']), explanation: 'Website context changes the risk because a link can redirect to a lookalike page that collects information or payments.' }
+  return { label: 'Context unclear', signals: [], explanation: 'There is not enough contextual evidence to classify the surrounding situation. Review the exact request and verify the sender independently.' }
+}
+
 export function analyzeMessage(input: string): AnalysisResult {
   const text = input.normalize('NFKC').replace(/\s+/g, ' ').trim()
   const urls = text.match(urlPattern) ?? []
@@ -70,7 +92,8 @@ export function analyzeMessage(input: string): AnalysisResult {
   const attackChain = indicators.length < 2 ? [] : hasJob && hasPayment ? ['FAKE JOB CLAIM', 'RECRUITER CONTACT', 'PAYMENT REQUEST', 'POTENTIAL FINANCIAL LOSS'] : hasCredential && hasLink ? ['IMPERSONATION', 'URGENT WARNING', 'PHISHING LINK', 'CREDENTIAL THEFT RISK'] : ['UNEXPECTED CONTACT', 'PRESSURE OR INCENTIVE', 'SENSITIVE REQUEST', 'POTENTIAL LOSS']
   const action = riskLevel === 'HIGH' ? ['DO NOT PAY', hasCredential ? 'DO NOT SHARE OTP OR PASSWORDS' : 'DO NOT SHARE BANK DETAILS', hasLink ? 'DO NOT CLICK THE PROVIDED LINK' : 'PAUSE BEFORE RESPONDING'] : riskLevel === 'MEDIUM' ? ['PAUSE BEFORE RESPONDING', 'VERIFY THE SENDER INDEPENDENTLY', 'DO NOT SHARE SENSITIVE DETAILS YET'] : ['NO STRONG RISK INDICATORS DETECTED', 'VERIFY UNEXPECTED REQUESTS BEFORE ACTING']
   const verification = hasJob ? ['Find the employer’s official website yourself.', 'Verify the vacancy through the official careers page.', 'Never pay a recruitment fee without independent verification.'] : indicators.some((item) => item.key === 'impersonation') ? ['Open the organization’s official app or website manually.', 'Use contact details published there, not in this message.', 'Do not use the link or phone number supplied by the sender.'] : hasPayment ? ['Verify the recipient identity through a separate trusted channel.', 'Confirm the transaction purpose and amount.', 'Do not transfer money solely because of urgency.'] : ['Check the sender using an independently trusted contact.', 'Do not click links or share sensitive details until verified.']
-  return { input: text, score, riskLevel, indicators, attackChain, action, verification, urls, summary: indicators.length ? `${indicators.length} signal${indicators.length === 1 ? '' : 's'} found. These do not prove fraud, but they are reasons to pause and verify.` : 'No strong risk indicators were detected by the current rules. This is not a guarantee that the message is safe.' }
+  const context = detectContext(text, indicators, urls)
+  return { input: text, context, score, riskLevel, indicators, attackChain, action, verification, urls, summary: indicators.length ? `${indicators.length} signal${indicators.length === 1 ? '' : 's'} found. These do not prove fraud, but they are reasons to pause and verify.` : 'No strong risk indicators were detected by the current rules. This is not a guarantee that the message is safe.' }
 }
 
 export function extractUrlDetails(input: string) {
