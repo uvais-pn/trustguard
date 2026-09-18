@@ -106,6 +106,44 @@ export const SECURITY_SCOPE_COPY = {
   network: 'Network-level attacks require telemetry TRUSTGUARD does not currently receive.',
 }
 
+export const SUPPORTED_CAPABILITIES = [
+  'Suspicious language and structure analysis',
+  'Credential, financial, urgency, impersonation, recruitment, OTP, password, and payment-request indicators',
+  'URL structural analysis',
+  'OCR-based text extraction',
+  'Explainable evidence and deterministic heuristic risk scoring',
+  'Supported attack-chain interpretation',
+  'Local historical pattern analysis',
+  'Recovery guidance',
+  'Optional AI explanation that cannot override rule evidence',
+] as const
+
+export const UNSUPPORTED_CAPABILITIES = [
+  'IP spoofing, source-IP validation, packet capture, or real-time network monitoring',
+  'ARP spoofing or man-in-the-middle detection',
+  'Malware execution analysis or sandboxing',
+  'Domain reputation, WHOIS, DNS intelligence, or external threat-intelligence correlation',
+  'Global scam-campaign detection',
+  'Trained ML scam classification',
+  'Certificate validation beyond the browser/runtime behavior used by the submitted URL',
+] as const
+
+export const RISK_SCORE_DEFINITION = 'The 0–100 score is a heuristic risk assessment based on observed indicators. It is not a probability of fraud, a probability that a person is a scammer, a guarantee of maliciousness, a certified cybersecurity verdict, or an ML confidence score.'
+export const IP_SPOOFING_BOUNDARY = 'No. The current TRUSTGUARD prototype does not detect IP spoofing. IP spoofing is a network-level technique involving falsification of packet source addresses; TRUSTGUARD analyzes submitted content, URLs, extracted text, and related evidence rather than packet-level network traffic.'
+export const TRUST_MODEL = {
+  transparency: 'Show why the result was produced.',
+  evidence: 'Show concrete observed indicators, not only a score.',
+  uncertainty: 'Use UNCERTAIN when evidence is insufficient.',
+  scope: 'Tell users what TRUSTGUARD actually checks.',
+  verification: 'Recommend independent verification through trusted official channels.',
+  recovery: 'Provide actionable steps after suspicious interaction.',
+  noFalseAuthority: 'Never present a result as guaranteed safe or fraudulent.',
+} as const
+
+export function isHeuristicRiskScore(score: number) {
+  return Number.isFinite(score) && score >= 0 && score <= 100
+}
+
 export type { SecurityTelemetry as FutureSecurityTelemetry }
 
 export function hasNetworkTelemetry(telemetry?: SecurityTelemetry) {

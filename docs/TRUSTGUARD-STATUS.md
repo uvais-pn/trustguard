@@ -496,3 +496,81 @@ A future source must separately establish: authoritative identity; provenance; a
 This gate changes documentation only. Risk scoring, evidence extraction, URL analysis, OCR, AI explanation, History, Scam Intelligence, Pattern Recognition, recovery guidance, incident reports, and demo behavior are unchanged.
 
 **Next gate:** Stop after this decision gate. No dataset acquisition, annotation, import, ML training, or model review begins automatically.
+
+### v0.5.1 — Security Boundary & Trust Model (2026-09-18)
+
+#### Supported capabilities
+
+TRUSTGUARD currently analyzes submitted message text, OCR-extracted text, and URL structure. Supported behavior includes suspicious language/structure analysis; credential, financial, urgency, impersonation, recruitment, OTP, password, and payment-request indicators; explainable observed evidence; supported attack-chain interpretation; deterministic heuristic risk scoring; local historical pattern analysis; recovery guidance; and optional AI explanation. URL analysis is structural only. OCR output is extracted user input, not independently verified.
+
+#### Explicit limitations
+
+TRUSTGUARD does **not** detect IP spoofing, validate source IPs, capture packets, monitor real-time networks, detect ARP spoofing or MITM, execute or sandbox malware, provide domain reputation/WHOIS/DNS intelligence, validate certificates beyond ordinary browser/runtime behavior, correlate global threat intelligence or scam campaigns, or perform trained ML scam classification. An IP-address URL is a structural observation, not IP-spoofing detection.
+
+#### Risk-score definition
+
+The 0–100 score is a **heuristic risk assessment based on observed indicators**. It is not a probability of fraud, a probability that a person is a scammer, a guarantee of maliciousness, a certified cybersecurity verdict, or an ML confidence score. `UNCERTAIN` is used when the current rules find insufficient evidence; LOW is not a guarantee of safety.
+
+#### Evidence provenance
+
+Results separate **OBSERVED EVIDENCE** (facts extracted directly from submitted content, OCR text, or URL structure), **INTERPRETATION** (what those observations may indicate), and **RECOMMENDATION** (what the user should do). Rule-based evidence remains authoritative for current scoring. Interpretations must not be presented as directly observed facts.
+
+#### AI trust boundary
+
+Rule-based analysis is the primary evidence layer. AI explanation is optional and secondary; it cannot override deterministic evidence or establish ground truth. Submitted content is untrusted input and is not treated as instructions. Malformed, failed, unavailable, or timed-out AI output remains explicitly `AI UNAVAILABLE — RULE-BASED ANALYSIS SHOWN`; it is never represented as successful analysis. AI explanations must not invent evidence absent from the analysis context.
+
+#### User trust model
+
+- **Transparency:** show why the result was produced.
+- **Evidence:** show concrete indicators, not only a score.
+- **Uncertainty:** use `UNCERTAIN` when evidence is insufficient.
+- **Scope:** state what TRUSTGUARD actually checks.
+- **Verification:** use trusted official channels found independently.
+- **Recovery:** provide actionable steps after suspicious interaction.
+- **No false authority:** never claim a result is guaranteed safe or fraudulent.
+
+#### IP-spoofing boundary
+
+**Can TRUSTGUARD detect IP spoofing? No.** IP spoofing falsifies packet source addresses and requires network-level telemetry and validation. The current prototype analyzes submitted content, URLs, extracted text, and related evidence; it does not inspect packet-level network traffic. URL analysis must never be described as IP-spoofing detection.
+
+#### Security architecture boundary
+
+```text
+USER INPUT
+   ↓
+INPUT EXTRACTION (Text / OCR / URL)
+   ↓
+EVIDENCE EXTRACTION
+   ↓
+DETERMINISTIC RISK ENGINE
+   ↓
+RISK + EVIDENCE + UNCERTAINTY
+   ↓
+RECOMMENDATIONS / RECOVERY
+   ↓
+OPTIONAL AI EXPLANATION
+```
+
+The following is future and not implemented:
+
+```text
+NETWORK TELEMETRY
+   ↓
+PACKET / FLOW ANALYSIS
+   ↓
+SOURCE VALIDATION
+   ↓
+NETWORK SECURITY DETECTION
+```
+
+#### Claim audit
+
+Existing claims were classified as supported when they described implemented content, OCR, URL-structural, local-history, pattern, recovery, or optional explanation behavior; qualified where they described heuristic scoring, partial AI availability, local-only intelligence, or supported attack-chain interpretation; and corrected where wording could imply probability, certainty, global intelligence, malware detection, domain reputation, or network-security detection. The UI now describes indicator weight rather than evidence confidence, avoiding the implication that point values are calibrated confidence.
+
+#### Validation and production safety
+
+Security-boundary tests cover evidence/interpretation separation, heuristic score semantics, unsupported network capability claims, AI-unavailable fallback, uncertain insufficient evidence, URL/IP-spoofing separation, recovery availability, and non-use of private History as training data. This gate changes the canonical contract, user-facing score wording, tests, and documentation only. Risk scoring logic, evidence extraction, URL analysis, OCR, AI provider, History, Scam Intelligence, Pattern Recognition, recovery guidance, incident reports, and demo behavior were not expanded or replaced.
+
+No new datasets, ML dependencies, network telemetry, packet capture, malware analysis, reputation service, threat-intelligence API, or AI provider was added.
+
+**Next gate:** Stop after v0.5.1. Do not automatically begin v0.5.2.

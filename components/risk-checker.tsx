@@ -38,7 +38,7 @@ export function RiskChecker() {
   const riskLabel = isUncertain ? 'UNCERTAIN' : `${result.riskLevel} RISK`
   const uncertaintyMessage = 'TRUSTGUARD found too little evidence to confidently determine legitimacy. This is not a safe/scam conclusion.'
   const recommendations = result.action
-  const evidenceItems = useMemo(() => result.indicators.map((indicator) => ({ ...indicator, confidence: indicator.points >= 25 ? 'High confidence' : indicator.points >= 15 ? 'Moderate confidence' : 'Low confidence' })), [result.indicators])
+  const evidenceItems = useMemo(() => result.indicators.map((indicator) => ({ ...indicator, weight: indicator.points >= 25 ? 'Higher-weight indicator' : indicator.points >= 15 ? 'Moderate-weight indicator' : 'Lower-weight indicator' })), [result.indicators])
   const decisionReasons = useMemo(() => result.indicators.slice(0, 4).map((indicator) => indicator.label), [result.indicators])
   const decisionActions = useMemo(() => recommendations.slice(0, 3), [recommendations])
   const intelligence = useMemo(() => aggregateScamIntelligence(history.map((entry) => entry.intelligence)), [history])

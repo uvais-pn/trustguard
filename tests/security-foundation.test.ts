@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { analyzeMessage, extractUrlDetails } from '../lib/risk-engine.ts'
-import { ATTACK_CLASSIFICATIONS, SECURITY_CAPABILITY_MATRIX, canClaimNetworkAttack, capabilityStatus, isNetworkClaimUnsupported } from '../lib/security-foundation.ts'
+import { ATTACK_CLASSIFICATIONS, IP_SPOOFING_BOUNDARY, RISK_SCORE_DEFINITION, SECURITY_CAPABILITY_MATRIX, SUPPORTED_CAPABILITIES, TRUST_MODEL, UNSUPPORTED_CAPABILITIES, canClaimNetworkAttack, capabilityStatus, isNetworkClaimUnsupported, isHeuristicRiskScore } from '../lib/security-foundation.ts'
 
 test('IP-address URLs are structural URL observations, not IP spoofing', () => {
   const result = analyzeMessage('Review http://192.168.1.10/login')
@@ -38,5 +38,24 @@ test('security foundation does not alter rule score through AI or ML', () => {
   const result = analyzeMessage('Pay a registration fee today.')
   assert.equal(result.score, 30)
   assert.equal(result.riskLevel, 'MEDIUM')
+  assert.equal(result.transparency.explanation.available, false)
+})
+
+test('trust model defines heuristic uncertainty and capability boundaries', () => {
+  assert.match(RISK_SCORE_DEFINITION, /not a probability/i)
+  assert.equal(isHeuristicRiskScore(0), true)
+  assert.equal(isHeuristicRiskScore(100), true)
+  assert.equal(isHeuristicRiskScore(101), false)
+  assert.match(IP_SPOOFING_BOUNDARY, /^No\./)
+  assert.ok(SUPPORTED_CAPABILITIES.includes('URL structural analysis'))
+  assert.ok(UNSUPPORTED_CAPABILITIES.some((item) => /IP spoofing/i.test(item)))
+  assert.equal(TRUST_MODEL.noFalseAuthority.includes('guaranteed'), true)
+})
+
+test('insufficient evidence remains uncertain without fabricated confidence', () => {
+  const result = analyzeMessage('Hello, see you tomorrow.')
+  assert.equal(result.riskLevel, 'UNCERTAIN')
+  assert.equal(result.score, 0)
+  assert.match(result.summary, /not a guarantee/i)
   assert.equal(result.transparency.explanation.available, false)
 })
