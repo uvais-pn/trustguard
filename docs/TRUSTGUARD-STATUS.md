@@ -58,7 +58,9 @@ The first target is narrow scam-message classification with classes `BENIGN`, `P
 
 ## Dataset and labels
 
-**Dataset foundation:** COMPLETE (`trustguard-dataset-v0.1`). **Model:** NOT TRAINED. **Production ML:** NOT ENABLED. Training data requires independent labels.
+**Dataset foundation:** COMPLETE (`trustguard-dataset-v0.1`). **ML baseline:** BLOCKED — insufficient governed training data and missing offline Python ML libraries. **Model:** NOT TRAINED. **Production ML:** NOT ENABLED. Training data requires independent labels.
+
+The v0.4 TF-IDF + Logistic Regression experiment was not run. The environment has Python 3.13.11, but `pandas`, `numpy`, and `scikit-learn` are unavailable. No governed independent dataset exists in the repository, so training is blocked by policy: ML training blocked: insufficient governed training data. No private History/localStorage content was used and no metrics were fabricated. The minimal future environment change is an isolated offline Python environment with pinned `numpy`, `pandas`, and `scikit-learn`; installation must occur only alongside an approved independently labeled dataset.
 
 The preparation contract uses sanitized text only: `sample_id`, `dataset_version`, `preprocessing_version`, `input_type`, `sanitized_text`, one primary label, `label_source`, annotation confidence, annotator count, disagreement, source type, creation time, and deterministic split. It removes raw messages, full analysis results, history IDs, scores, sender identity, and tracking parameters. Passwords, OTP values, API keys, access/session tokens, cookies, and private credentials are never stored.
 
@@ -76,4 +78,4 @@ Future baseline: TF-IDF + Logistic Regression, evaluated with precision, recall,
 
 ## Next engineering step
 
-Privacy-review an independently labeled development set, record its source/license or human annotation process, run deterministic deduplication/splitting, and establish the TF-IDF + Logistic Regression baseline without changing production risk scoring. No production training data is present in this repository.
+First obtain approval for a small independently labeled, privacy-reviewed development set and record its provenance/license or annotator process. Then provision the isolated dependencies in `requirements-ml-experiment.txt`, run deterministic deduplication/splitting, and establish the TF-IDF + Logistic Regression baseline without changing production risk scoring. No production training data is present in this repository.
