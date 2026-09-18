@@ -369,6 +369,41 @@ No source is `READY_FOR_IMPORT`. The existing readiness gate remains unchanged i
 - **Import status:** `DATASET_DOWNLOADED = NO`; `DATASET_IMPORTED = NO`; `MODEL_TRAINED = NO`; `ML_DEPENDENCIES = NO`; raw samples not stored; private History unused; production behavior unchanged.
 - **Next gate:** `SOURCE-SPECIFIC EVIDENCE RESOLUTION` for message rights, redistribution, commercial use, and privacy governance. Do not begin controlled import while readiness remains `BLOCKED`.
 
+### v0.4.13 — CMU/CALO Enron Email Dataset Governance Review (2026-09-18)
+
+- **Authoritative source:** CMU Enron Email Dataset page, https://www.cs.cmu.edu/~enron/, reviewed 2026-09-18. Hosting institution: Carnegie Mellon University; page identifies the CALO Project (Cognitive Assistant that Learns and Organizes), William W. Cohen, and a May 7, 2015 version. The page documents about 150 users, mostly senior Enron management, and about 0.5M messages. It identifies the corpus as real email originally made public by the Federal Energy Regulatory Commission during its investigation, later purchased by Leslie Kaelbling at MIT, and corrected by SRI contributors. The page says attachments are excluded, some messages were deleted after requests from affected employees, and invalid addresses were normalized. Citation/use conditions are not presented as a standard permissive commercial dataset license.
+- **Provenance:** `PARTIALLY_VERIFIED`. Real-world corporate correspondence, FERC investigation origin, CALO preparation, correction work, redaction/deletion history, attachment removal, and address normalization are documented. The page also discloses integrity limitations and warns that the maintainer cannot answer many preparation questions. The corpus version is documented, but complete chain-of-custody and message-level provenance are not.
+- **Message-level rights:** `UNCLEAR / BLOCKED`. The page explains public release and later distribution, but does not establish ownership or permission for every underlying message, sender, recipient, or quoted third-party content. Public release is not treated as blanket rights clearance. **Redistribution:** `UNCLEAR / BLOCKED`; no standard corpus-wide redistribution permission for actual messages was established. **Commercial use:** `BLOCKED`; no authoritative evidence supports commercial model development or deployment using the message contents. **Derived computational use:** `UNCLEAR`; research interest is documented, but commercial training/deployment permission is not.
+- **Privacy governance:** `BLOCKED`. The source explicitly describes real email, mostly senior management, employee-requested deletions/redactions, address normalization, and privacy sensitivity; it asks users to be sensitive to people involved. Potential content includes names, email addresses, headers/message IDs, personal and corporate correspondence, organizational information, financial/business information, URLs, and account identifiers. No comprehensive anonymization or residual-risk clearance is established. No raw email was downloaded or inspected.
+- **Sanitization:** `READY` technically only. Existing `sanitization-v0.1` can normalize text, redact documented email/phone/account/secret patterns, remove tracking parameters, and cap output. It does not guarantee removal of names, headers, organizational context, message IDs, or inferred identity. Technical capability does not resolve rights or privacy governance.
+- **Labels:** No authoritative spam, phishing, scam, or TRUSTGUARD labels are documented on the CMU page. The corpus is organized into folders; folder organization is not treated as a supervised scam annotation.
+- **Label semantics:** `ABSENT_FOR_TRUSTGUARD_GROUND_TRUTH`. The page describes research resources and separately mentions third-party topic/sentiment/speech-act annotations, but those are not the corpus's authoritative scam labels. No human-verified TRUSTGUARD scam annotation exists in the reviewed source.
+- **TRUSTGUARD mapping:** `NO_DIRECT_TRUSTGUARD_LABEL_MAPPING`. Do not map Enron email automatically to `BENIGN`, `PHISHING`, `CREDENTIAL_THEFT`, `FINANCIAL_SCAM`, `RECRUITMENT_SCAM`, `DELIVERY_SCAM`, or `IMPERSONATION`. Lack of authoritative labels prevents supervised scam-training use.
+- **Experimental scope:** No approved supervised TRUSTGUARD training scope. At most, after separate rights/privacy approval and a new annotation project, it could support controlled email-NLP or representation research; that would not establish scam ground truth and would require a separate governance decision.
+- **Domain limitations:** Historical corporate email, mostly senior-management communications, with a 2015 release of older correspondence; not modern SMS, web, WhatsApp, job-offer, delivery, OTP, payment, or impersonation-scam coverage. Folder organization and historical context cannot establish modern scam relevance. The source page also records integrity concerns and preparation limitations.
+- **Governance readiness matrix:**
+
+| Requirement | Status |
+|---|---|
+| Authoritative source | PASS |
+| Provenance | PARTIALLY_VERIFIED |
+| Message-level rights | BLOCKED |
+| Redistribution | BLOCKED |
+| Commercial use | BLOCKED |
+| Privacy governance | BLOCKED |
+| Technical sanitization | PASS technically only |
+| Label availability | BLOCKED for TRUSTGUARD ground truth |
+| Label semantics | ABSENT_FOR_TRUSTGUARD_GROUND_TRUTH |
+| TRUSTGUARD mapping | NO_DIRECT_TRUSTGUARD_LABEL_MAPPING |
+| Experimental scope | BLOCKED for supervised scam training |
+| Domain suitability evidence | PARTIALLY_VERIFIED, substantial domain shift |
+
+- **Governance readiness:** `BLOCKED`; no readiness value is assigned because message-level rights, redistribution, commercial-use, privacy, and label requirements are unresolved or absent.
+- **Empirical validation:** `DEFERRED_TO_CONTROLLED_IMPORT` — duplicate, conflict, leakage, raw-content sanitization, schema, and deterministic split checks were not performed.
+- **Remaining blockers:** authoritative rights/redistribution/commercial-use resolution for message contents; privacy and restricted-handling decision; a separately approved annotation design if any supervised experiment is proposed; and later controlled empirical validation.
+- **Import status:** `DATASET_DOWNLOADED = NO`; `DATASET_IMPORTED = NO`; `ML_DEPENDENCIES = NO`; `MODEL_TRAINED = NO`; raw samples not stored; private History unused; production behavior unchanged.
+- **Next gate:** `SOURCE-SPECIFIC EVIDENCE RESOLUTION` for message rights, privacy governance, and any proposed annotation scope. Do not begin controlled import while readiness remains `BLOCKED`.
+
 Labels are `BENIGN`, `PHISHING`, `CREDENTIAL_THEFT`, `FINANCIAL_SCAM`, `RECRUITMENT_SCAM`, `DELIVERY_SCAM`, `IMPERSONATION`, `OTHER_SUSPICIOUS`, or `UNKNOWN_UNCERTAIN`. This first target uses a single primary label plus an explicit uncertain state to keep evaluation reliable; multi-signal evidence is retained in sanitized text, not forced into mutually exclusive ground truth. Sources are `HUMAN_VERIFIED`, `PUBLIC_DATASET`, `SYNTHETIC`, `RULE_HEURISTIC`, or `UNVERIFIED`; rule output is weak supervision, never automatic ground truth.
 
 Preprocessing is `sanitization-v0.1`; splits are deterministic 80/10/10 by sanitized duplicate key using a fixed seed, with duplicate detection before splitting. No real training data is created by this foundation. Public data requires recorded dataset name, license, source, version, and transformation before inclusion. Human review should preserve annotator disagreement and ambiguous examples.
