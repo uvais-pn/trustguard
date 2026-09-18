@@ -205,6 +205,26 @@ Owner decision for all four candidates: **REQUEST_MORE_REVIEW**. This review use
 
 **Governance invariants:** raw dataset downloaded `NO`; raw samples stored `NO`; dataset imported `NO`; private History used `NO`; ML dependencies installed `NO`; model trained `NO`; production behavior changed `NO`.
 
+### v0.4.7 — Project Owner Dataset Decision (2026-09-18)
+
+The project owner explicitly approved all four candidates for the next governance stage. Owner approval is recorded separately from evidence and import readiness; it does not waive unresolved legal, privacy, provenance, label, or leakage requirements.
+
+| Dataset | Owner decision | Evidence status | Governance readiness |
+|---|---|---|---|
+| UCI SMS Spam Collection | `OWNER_APPROVED` | `REVIEW_REQUIRED` | `BLOCKED` |
+| Mendeley SMS Phishing Dataset | `OWNER_APPROVED` | `REVIEW_REQUIRED` | `BLOCKED` |
+| Apache SpamAssassin Public Corpus | `OWNER_APPROVED` | `REVIEW_REQUIRED` | `BLOCKED` |
+| CMU/CALO Enron Email Dataset | `OWNER_APPROVED` | `REVIEW_REQUIRED` | `BLOCKED` |
+
+- **UCI:** provenance `PARTIALLY VERIFIED`; license/commercial use `REVIEW_REQUIRED`; privacy `REQUIRES_SANITIZATION`; labels/mapping `REVIEW_REQUIRED`; leakage `NOT YET TESTED`; technical status `PARTIALLY VERIFIED`. Blockers: component rights reconciliation, privacy treatment, label mapping, duplicate/conflict audit, and intended scope.
+- **Mendeley:** provenance, license/commercial use, privacy, label definitions/mapping, real/synthetic status, and leakage remain `REVIEW_REQUIRED` or `UNKNOWN`. Blockers: direct authoritative source verification and all source-specific evidence gates.
+- **SpamAssassin:** provenance `PARTIALLY VERIFIED`; license/commercial use `UNKNOWN / LEGAL REVIEW`; privacy `PRIVACY_REVIEW_REQUIRED`; labels/mapping `REVIEW_REQUIRED`; leakage `NOT YET TESTED`; technical status `PARTIALLY VERIFIED`. Blockers: message-level rights, privacy, exact governed counts, and leakage audit.
+- **Enron:** provenance `PARTIALLY VERIFIED`; license/commercial use `UNKNOWN / LEGAL REVIEW`; privacy `UNSUITABLE/UNCLEAR`; labels/mapping `BLOCKED` because no TRUSTGUARD scam labels exist; leakage `NOT YET TESTED`; technical status `BLOCKED` for the first baseline. Blockers: rights, privacy, governed annotation, identity/header handling, and leakage audit.
+
+No source is `READY_FOR_IMPORT`. The existing readiness gate remains unchanged in substance: owner approval must be accompanied by approved source state, sufficiently documented provenance and usage permission, reviewed original labels/mappings, sanitized and validated examples, zero duplicate/conflict failures, and all other existing readiness conditions. The new governance fields `owner_decision` and `governance_readiness` make the separation explicit; owner approval alone cannot make a source importable.
+
+**Exact next gate:** `SOURCE-SPECIFIC CONTROLLED IMPORT → SANITIZATION → LABEL MAPPING → DUPLICATE/LEAKAGE VALIDATION → DATASET READINESS REPORT → VERSION FREEZE`. Do not begin it until a source is separately `READY_FOR_IMPORT`.
+
 Labels are `BENIGN`, `PHISHING`, `CREDENTIAL_THEFT`, `FINANCIAL_SCAM`, `RECRUITMENT_SCAM`, `DELIVERY_SCAM`, `IMPERSONATION`, `OTHER_SUSPICIOUS`, or `UNKNOWN_UNCERTAIN`. This first target uses a single primary label plus an explicit uncertain state to keep evaluation reliable; multi-signal evidence is retained in sanitized text, not forced into mutually exclusive ground truth. Sources are `HUMAN_VERIFIED`, `PUBLIC_DATASET`, `SYNTHETIC`, `RULE_HEURISTIC`, or `UNVERIFIED`; rule output is weak supervision, never automatic ground truth.
 
 Preprocessing is `sanitization-v0.1`; splits are deterministic 80/10/10 by sanitized duplicate key using a fixed seed, with duplicate detection before splitting. No real training data is created by this foundation. Public data requires recorded dataset name, license, source, version, and transformation before inclusion. Human review should preserve annotator disagreement and ambiguous examples.

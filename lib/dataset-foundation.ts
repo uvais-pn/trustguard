@@ -7,6 +7,8 @@ export const DATASET_SPLIT_SEED = 'trustguard-split-v0.1'
 export const DATASET_LABELS = ['BENIGN', 'PHISHING', 'CREDENTIAL_THEFT', 'FINANCIAL_SCAM', 'RECRUITMENT_SCAM', 'DELIVERY_SCAM', 'IMPERSONATION', 'OTHER_SUSPICIOUS', 'UNKNOWN_UNCERTAIN'] as const
 export const LABEL_SOURCES = ['HUMAN_VERIFIED', 'PUBLIC_DATASET', 'SYNTHETIC', 'RULE_HEURISTIC', 'UNVERIFIED'] as const
 export const DATASET_APPROVAL_STATES = ['DISCOVERED', 'PROVENANCE_PENDING', 'LICENSE_PENDING', 'REVIEW_REQUIRED', 'APPROVED_FOR_DEVELOPMENT', 'APPROVED_FOR_EVALUATION', 'REJECTED'] as const
+export const DATASET_OWNER_DECISIONS = ['REQUEST_MORE_REVIEW', 'APPROVE', 'REJECT'] as const
+export const DATASET_GOVERNANCE_READINESS = ['READY_FOR_IMPORT', 'BLOCKED', 'REVIEW_REQUIRED'] as const
 export const LABEL_MAPPING_CONFIDENCE = ['EXACT', 'APPROXIMATE', 'UNCERTAIN'] as const
 export type DatasetApprovalState = (typeof DATASET_APPROVAL_STATES)[number]
 export type LabelMappingConfidence = (typeof LABEL_MAPPING_CONFIDENCE)[number]
@@ -133,6 +135,8 @@ export const datasetSourceRegistrySchema = z.object({
   transformation_notes: z.string().min(1),
   mapping_review_status: z.enum(['PENDING', 'REVIEWED', 'REJECTED']),
   approval_state: z.enum(DATASET_APPROVAL_STATES),
+  owner_decision: z.enum(DATASET_OWNER_DECISIONS).default('REQUEST_MORE_REVIEW'),
+  governance_readiness: z.enum(DATASET_GOVERNANCE_READINESS).default('REVIEW_REQUIRED'),
 })
 export type DatasetSourceRegistryEntry = z.infer<typeof datasetSourceRegistrySchema>
 
@@ -163,6 +167,8 @@ export type DatasetReadiness = { ready: boolean; reasons: string[]; representedC
 
 export function assessDatasetReadiness(entry: DatasetSourceRegistryEntry, report: DatasetValidationReport, examples: DatasetExample[], mappings: LabelMapping[]): DatasetReadiness {
   const reasons: string[] = []
+  if (entry.owner_decision !== 'APPROVE') reasons.push('Project owner has not approved this source.')
+  if (entry.governance_readiness !== 'READY_FOR_IMPORT') reasons.push('Source-specific governance readiness is not READY_FOR_IMPORT.')
   if (!['APPROVED_FOR_DEVELOPMENT', 'APPROVED_FOR_EVALUATION'].includes(entry.approval_state)) reasons.push('Source approval state is not approved for ML.')
   if (entry.provenance_notes === 'UNKNOWN' || entry.redistribution_permission === 'UNKNOWN') reasons.push('Provenance or redistribution permission is unknown.')
   if (entry.mapping_review_status !== 'REVIEWED') reasons.push('Label mapping review is incomplete.')
@@ -215,16 +221,16 @@ export function ingestGovernedDataset(rows: ImportedDatasetRow[], metadata: Data
 
 export const DATASET_DISCOVERY_CANDIDATES = [
   {
-    source_id: 'uci-sms-spam-collection', dataset_name: 'SMS Spam Collection', publisher: 'UCI Machine Learning Repository / Almeida, Hidalgo, Yamakami', original_url: 'https://archive.ics.uci.edu/dataset/228/sms+spam+collection', license: 'CC BY 4.0 (UCI listing)', license_url: 'https://creativecommons.org/licenses/by/4.0/', access_date: '2026-09-18', dataset_version: 'UCI dataset 228', original_sample_count: 5574, original_labels: ['ham', 'spam'], dataset_type: 'MIXED', provenance_status: 'DOCUMENTED', privacy_status: 'REVIEW_REQUIRED', label_compatibility: 'APPROXIMATE', approval_state: 'REVIEW_REQUIRED', notes: 'Official UCI page documents the contributing corpora, text-only file, labels, 5,574 instances, and public availability. “spam” is not automatically a TRUSTGUARD scam class; source-level label definitions and sanitized review are required.'
+    source_id: 'uci-sms-spam-collection', dataset_name: 'SMS Spam Collection', publisher: 'UCI Machine Learning Repository / Almeida, Hidalgo, Yamakami', original_url: 'https://archive.ics.uci.edu/dataset/228/sms+spam+collection', license: 'CC BY 4.0 (UCI listing)', license_url: 'https://creativecommons.org/licenses/by/4.0/', access_date: '2026-09-18', dataset_version: 'UCI dataset 228', original_sample_count: 5574, original_labels: ['ham', 'spam'], dataset_type: 'MIXED', provenance_status: 'DOCUMENTED', privacy_status: 'REVIEW_REQUIRED', label_compatibility: 'APPROXIMATE', approval_state: 'REVIEW_REQUIRED', owner_decision: 'APPROVE', governance_readiness: 'BLOCKED', notes: 'Official UCI page documents the contributing corpora, text-only file, labels, 5,574 instances, and public availability. “spam” is not automatically a TRUSTGUARD scam class; source-level label definitions and sanitized review are required.'
   },
   {
-    source_id: 'mendeley-sms-phishing-2022', dataset_name: 'SMS Phishing Dataset', publisher: 'Sandhya Mishra and Devpriya Soni / Mendeley Data', original_url: 'https://data.mendeley.com/datasets/f45bkkt8n8/1', license: 'CC BY 4.0 (search result; verify on source before approval)', license_url: 'https://creativecommons.org/licenses/by/4.0/', access_date: '2026-09-18', dataset_version: 'Mendeley revision 1', original_sample_count: 5971, original_labels: ['spam', 'smishing', 'ham'], dataset_type: 'UNKNOWN', provenance_status: 'DOCUMENTED', privacy_status: 'REVIEW_REQUIRED', label_compatibility: 'APPROXIMATE', approval_state: 'REVIEW_REQUIRED', notes: 'Official-source search evidence describes 4,844 ham, 489 spam, and 638 smishing messages plus URL/email/phone attributes. “smishing” may support PHISHING only after definition review; no raw content was downloaded.'
+    source_id: 'mendeley-sms-phishing-2022', dataset_name: 'SMS Phishing Dataset', publisher: 'Sandhya Mishra and Devpriya Soni / Mendeley Data', original_url: 'https://data.mendeley.com/datasets/f45bkkt8n8/1', license: 'CC BY 4.0 (search result; verify on source before approval)', license_url: 'https://creativecommons.org/licenses/by/4.0/', access_date: '2026-09-18', dataset_version: 'Mendeley revision 1', original_sample_count: 5971, original_labels: ['spam', 'smishing', 'ham'], dataset_type: 'UNKNOWN', provenance_status: 'DOCUMENTED', privacy_status: 'REVIEW_REQUIRED', label_compatibility: 'APPROXIMATE', approval_state: 'REVIEW_REQUIRED', owner_decision: 'APPROVE', governance_readiness: 'BLOCKED', notes: 'Official-source search evidence describes 4,844 ham, 489 spam, and 638 smishing messages plus URL/email/phone attributes. “smishing” may support PHISHING only after definition review; no raw content was downloaded.'
   },
   {
-    source_id: 'apache-spamassassin-public-corpus', dataset_name: 'SpamAssassin Public Corpus', publisher: 'Apache SpamAssassin', original_url: 'https://spamassassin.apache.org/old/publiccorpus/', license: 'Public-domain/freely redistributable claim requires text-level review', license_url: 'https://spamassassin.apache.org/old/publiccorpus/', access_date: '2026-09-18', dataset_version: 'Public corpus page', original_sample_count: 0, original_labels: ['ham', 'spam'], dataset_type: 'REAL-WORLD', provenance_status: 'DOCUMENTED', privacy_status: 'REVIEW_REQUIRED', label_compatibility: 'APPROXIMATE', approval_state: 'REVIEW_REQUIRED', notes: 'Official Apache source describes spam/ham mail corpora, but sample count and rights for individual message text require verification. Not approved.'
+    source_id: 'apache-spamassassin-public-corpus', dataset_name: 'SpamAssassin Public Corpus', publisher: 'Apache SpamAssassin', original_url: 'https://spamassassin.apache.org/old/publiccorpus/', license: 'Public-domain/freely redistributable claim requires text-level review', license_url: 'https://spamassassin.apache.org/old/publiccorpus/', access_date: '2026-09-18', dataset_version: 'Public corpus page', original_sample_count: 0, original_labels: ['ham', 'spam'], dataset_type: 'REAL-WORLD', provenance_status: 'DOCUMENTED', privacy_status: 'REVIEW_REQUIRED', label_compatibility: 'APPROXIMATE', approval_state: 'REVIEW_REQUIRED', owner_decision: 'APPROVE', governance_readiness: 'BLOCKED', notes: 'Official Apache source describes spam/ham mail corpora, but sample count and rights for individual message text require verification. Not approved.'
   },
   {
-    source_id: 'cmu-enron-email-dataset', dataset_name: 'Enron Email Dataset', publisher: 'CALO Project / CMU', original_url: 'https://www.cs.cmu.edu/~enron/', license: 'UNKNOWN', license_url: '', access_date: '2026-09-18', dataset_version: 'May 7, 2015 version', original_sample_count: 500000, original_labels: [], dataset_type: 'REAL-WORLD', provenance_status: 'DOCUMENTED', privacy_status: 'REVIEW_REQUIRED', label_compatibility: 'INCOMPATIBLE', approval_state: 'REVIEW_REQUIRED', notes: 'Official page describes about 0.5M real emails, redactions, privacy concerns, and no scam labels. Not suitable for the first labeled scam-message baseline without a separate governed annotation and legal/privacy review.'
+    source_id: 'cmu-enron-email-dataset', dataset_name: 'Enron Email Dataset', publisher: 'CALO Project / CMU', original_url: 'https://www.cs.cmu.edu/~enron/', license: 'UNKNOWN', license_url: '', access_date: '2026-09-18', dataset_version: 'May 7, 2015 version', original_sample_count: 500000, original_labels: [], dataset_type: 'REAL-WORLD', provenance_status: 'DOCUMENTED', privacy_status: 'REVIEW_REQUIRED', label_compatibility: 'INCOMPATIBLE', approval_state: 'REVIEW_REQUIRED', owner_decision: 'APPROVE', governance_readiness: 'BLOCKED', notes: 'Official page describes about 0.5M real emails, redactions, privacy concerns, and no scam labels. Not suitable for the first labeled scam-message baseline without a separate governed annotation and legal/privacy review.'
   }
 ] as const
 

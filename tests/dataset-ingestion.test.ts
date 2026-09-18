@@ -41,6 +41,14 @@ test('rejects RULE_HEURISTIC as a governed imported label source', () => {
   assert.ok(result.report.issues.some((issue) => issue.code === 'RULE_HEURISTIC_NOT_GROUND_TRUTH'))
 })
 
+test('owner approval does not bypass source readiness blockers', () => {
+  const approvedOwner = validateSourceRegistryEntry({ ...registry, owner_decision: 'APPROVE', governance_readiness: 'BLOCKED' })
+  const result = ingestGovernedDataset([{ sample_id: 's1', text: 'Verify account', original_label: 'phishing' }], metadata, [...mappings])
+  const readiness = assessDatasetReadiness(approvedOwner, result.report, result.examples, [...mappings])
+  assert.equal(readiness.ready, false)
+  assert.ok(readiness.reasons.some((reason) => reason.includes('governance readiness')))
+})
+
 test('does not allow unknown source labels to become silent classes', () => {
   const result = ingestGovernedDataset([{ sample_id: 's1', text: 'Unclear content', original_label: 'spam' }], metadata, [...mappings])
   assert.equal(result.examples.length, 0)
