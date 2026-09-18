@@ -58,7 +58,15 @@ The first target is narrow scam-message classification with classes `BENIGN`, `P
 
 ## Dataset and labels
 
-Future examples are versioned with `sample_id`, input type, minimized text/URL, category, normalized indicators, request patterns, attack chain, label, `label_source`, annotation confidence, timestamp, and dataset version. Label sources are `HUMAN_VERIFIED`, `RULE_HEURISTIC`, `PUBLIC_DATASET`, `SYNTHETIC`, and `UNVERIFIED`. Rule output is not ground truth automatically, and sensitive messages require permission and privacy handling.
+**Dataset foundation:** COMPLETE (`trustguard-dataset-v0.1`). **Model:** NOT TRAINED. **Production ML:** NOT ENABLED. Training data requires independent labels.
+
+The preparation contract uses sanitized text only: `sample_id`, `dataset_version`, `preprocessing_version`, `input_type`, `sanitized_text`, one primary label, `label_source`, annotation confidence, annotator count, disagreement, source type, creation time, and deterministic split. It removes raw messages, full analysis results, history IDs, scores, sender identity, and tracking parameters. Passwords, OTP values, API keys, access/session tokens, cookies, and private credentials are never stored.
+
+Labels are `BENIGN`, `PHISHING`, `CREDENTIAL_THEFT`, `FINANCIAL_SCAM`, `RECRUITMENT_SCAM`, `DELIVERY_SCAM`, `IMPERSONATION`, `OTHER_SUSPICIOUS`, or `UNKNOWN_UNCERTAIN`. This first target uses a single primary label plus an explicit uncertain state to keep evaluation reliable; multi-signal evidence is retained in sanitized text, not forced into mutually exclusive ground truth. Sources are `HUMAN_VERIFIED`, `PUBLIC_DATASET`, `SYNTHETIC`, `RULE_HEURISTIC`, or `UNVERIFIED`; rule output is weak supervision, never automatic ground truth.
+
+Preprocessing is `sanitization-v0.1`; splits are deterministic 80/10/10 by sanitized duplicate key using a fixed seed, with duplicate detection before splitting. No real training data is created by this foundation. Public data requires recorded dataset name, license, source, version, and transformation before inclusion. Human review should preserve annotator disagreement and ambiguous examples.
+
+Future baseline: TF-IDF + Logistic Regression, evaluated with precision, recall, F1, confusion matrix, false-positive/false-negative rates, calibration, and per-class metrics, especially BENIGN false positives.
 
 ## Known limitations
 
@@ -68,4 +76,4 @@ Future examples are versioned with `sample_id`, input type, minimized text/URL, 
 
 ## Next engineering step
 
-Create a privacy-reviewed, independently labeled dataset for the narrow scam-message classification target, then establish a reproducible baseline evaluation without changing production risk scoring.
+Privacy-review an independently labeled development set, record its source/license or human annotation process, run deterministic deduplication/splitting, and establish the TF-IDF + Logistic Regression baseline without changing production risk scoring. No production training data is present in this repository.
