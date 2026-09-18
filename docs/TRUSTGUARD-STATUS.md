@@ -419,3 +419,80 @@ Future baseline: TF-IDF + Logistic Regression, evaluated with precision, recall,
 ## Next engineering step
 
 Select and approve an actual public or independently labeled dataset, record its source/license and label mapping, import it through the governed contract, then provision the isolated dependencies in `requirements-ml-experiment.txt` and establish the TF-IDF + Logistic Regression baseline without changing production risk scoring. Current final status: ML training blocked: no approved governed dataset supplied.
+
+### v0.5.0 — Data Strategy Decision (2026-09-18)
+
+#### Decision
+
+**Current production strategy: PATH C — Rule-Based Product Until Governed Data Exists.**
+
+The v0.4.x review established that all four candidates remain governance-blocked:
+
+| Candidate | Owner decision | Governance readiness | Current use |
+|---|---|---|---|
+| UCI SMS Spam Collection | `OWNER_APPROVED` | `BLOCKED` | Not approved for TRUSTGUARD training |
+| Mendeley SMS Phishing Dataset | `OWNER_APPROVED` | `BLOCKED` | Not approved for TRUSTGUARD training |
+| Apache SpamAssassin Public Corpus | `OWNER_APPROVED` | `BLOCKED` | Not approved for TRUSTGUARD training |
+| CMU/CALO Enron Email Dataset | `OWNER_APPROVED` | `BLOCKED` | Not approved for TRUSTGUARD training |
+
+No dataset has been downloaded, imported, or used as training data. No private TRUSTGUARD History has been used as training data. No ML model has been trained and no ML dependencies have been introduced. The current production detector remains deterministic/rule-based with evidence extraction, explainable scoring, supported attack-chain interpretation, OCR, URL structural analysis, local History/pattern intelligence, recovery guidance, and optional AI explanation. The product does not claim trained-model scam detection.
+
+#### Strategic paths
+
+- **PATH A — Purpose-Built Governed Corpus (preferred future route):** A purpose-built or explicitly commissioned corpus must have documented provenance, explicit commercial/model-development rights, privacy approval, defined annotation methodology, TRUSTGUARD-compatible taxonomy, duplicate/conflict controls, leakage controls, train/validation/test separation, and reproducible dataset versioning. It is not approved until the existing governance gates pass.
+- **PATH B — Explicitly Licensed Public Dataset:** A public dataset may be considered only after authoritative identity and license verification, underlying-content rights review, redistribution and commercial-use clearance, privacy approval, documented label semantics, explicit TRUSTGUARD mapping review, and controlled empirical validation. Public availability alone is never commercial or privacy clearance.
+- **PATH C — Rule-Based Product Until Governed Data Exists:** Production continues without supervised ML training. Existing deterministic intelligence and optional AI explanation remain the product boundary.
+
+This decision does not permanently reject Paths A or B. Path C is the current production strategy; Path A is preferred if TRUSTGUARD obtains a purpose-built governed corpus; Path B remains available when a public dataset satisfies the complete governance requirements.
+
+#### Prohibited assumptions and approval boundaries
+
+- Owner decision `APPROVE` is not governance readiness and is not production approval.
+- Public downloadability is not permission for redistribution, commercial model development, deployment, or privacy clearance.
+- Spam, phishing, maliciousness, fraud, and scam are not interchangeable labels.
+- No reviewed candidate is currently an approved TRUSTGUARD training dataset.
+- Private user History is not a substitute for a governed corpus.
+
+#### Future ML boundary (not active)
+
+```text
+Governed Data Sources
+        ↓
+Provenance + Rights Review
+        ↓
+Privacy / Sanitization Review
+        ↓
+Label Mapping Review
+        ↓
+Controlled Import
+        ↓
+Duplicate / Conflict / Leakage Validation
+        ↓
+Dataset Readiness Gate
+        ↓
+Version Freeze
+        ↓
+Train / Validation / Test Split
+        ↓
+Model Training
+        ↓
+Offline Evaluation
+        ↓
+Security + Robustness Evaluation
+        ↓
+Model Approval
+        ↓
+Production Integration
+```
+
+**No model-training stage is currently active.** Future training requires a source to pass the existing governance contract before any controlled import, followed by empirical validation and a separate model-approval decision. The future evaluation contract may include precision, recall, F1, false-positive rate, false-negative rate, calibration where applicable, per-scam-category and input-type performance, robustness against obfuscated/adversarial content, and domain-shift evaluation. No values or benchmark results are claimed.
+
+#### Governance requirements for any future dataset
+
+A future source must separately establish: authoritative identity; provenance; applicable license; underlying-content rights; redistribution requirements; commercial model-development/use permission; privacy and restricted-handling approval; deterministic sanitization; original label definitions; explicit TRUSTGUARD mapping; intended scope; duplicate/conflict/leakage controls; reproducible splits; dataset versioning; and offline, security, robustness, and domain-shift evaluation. Only then may a model-approval gate consider production integration.
+
+#### Production protection
+
+This gate changes documentation only. Risk scoring, evidence extraction, URL analysis, OCR, AI explanation, History, Scam Intelligence, Pattern Recognition, recovery guidance, incident reports, and demo behavior are unchanged.
+
+**Next gate:** Stop after this decision gate. No dataset acquisition, annotation, import, ML training, or model review begins automatically.
