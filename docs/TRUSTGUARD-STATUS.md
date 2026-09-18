@@ -123,6 +123,23 @@ Inspected the frontend checker, API routes, risk engine, local History, Scam Int
 
 **Audit result:** PASS for the inspected implementation, with demo examples explicitly labeled and unsupported capability boundaries documented. Exact next gate remains: **PROJECT OWNER DATASET DECISION → SOURCE-SPECIFIC APPROVAL → IMPORT**.
 
+### v0.4.5.1 — Product Capability Consistency Audit (2026-09-18)
+
+- **Scope:** repository-wide review of user-facing copy, metadata, frontend surfaces, API responses, risk scoring language, URL/OCR boundaries, local intelligence, demo behavior, incident reports, recovery/verification guidance, and dataset/ML status.
+- **Contradictions found and corrected:** the checker previously initialized with a synthetic job example and its derived risk result before the user chose an example or submitted content. It now starts empty/uncertain; synthetic examples remain available only through explicitly labeled `DEMO EXAMPLE` controls.
+- **AI boundary:** the existing route and UI distinguish successful contract-validated AI output (`AI ANALYSIS AVAILABLE`) from every failure/configuration/timeout/malformed-response path (`AI UNAVAILABLE — RULE-BASED ANALYSIS SHOWN`).
+- **Risk/URL boundary:** score copy remains heuristic and not a probability. URL findings remain structural observations; no domain reputation, WHOIS, DNS, certificate, malware, or external threat intelligence is claimed.
+- **Security boundary:** no IP spoofing, packet capture, source-IP validation, ARP/MITM, intrusion detection, or malware runtime capability is represented.
+- **Local intelligence boundary:** History is the only source for local Scam Intelligence and Pattern Recognition; empty and below-minimum states report insufficient local data without fabricated statistics.
+- **Demo boundary:** examples are visibly labeled, are not automatically persisted, and do not contribute to local analytics until a user explicitly analyzes them.
+- **Dataset/ML boundary:** candidates remain `REVIEW_REQUIRED`; no dataset is approved, imported, or downloaded; no model is trained; ML dependencies are unchanged.
+- **Security/privacy:** no storage, telemetry, provider, tracking, external data transmission, user-content collection, or training-data collection was added.
+- **Validation:** focused regression suites and production build were run after the minimal correction; browser smoke verification covered the home/checker surface and local empty state.
+- **Production behavior:** unchanged except that the initial UI no longer presents a synthetic message as if it were already analyzed.
+- **Files changed:** `components/risk-checker.tsx`, `docs/TRUSTGUARD-STATUS.md`.
+
+**Consistency audit result:** PASS. Exact next gate remains: **PROJECT OWNER DATASET DECISION → SOURCE-SPECIFIC LICENSE/PRIVACY/LABEL-MAPPING APPROVAL → IMPORT**.
+
 Labels are `BENIGN`, `PHISHING`, `CREDENTIAL_THEFT`, `FINANCIAL_SCAM`, `RECRUITMENT_SCAM`, `DELIVERY_SCAM`, `IMPERSONATION`, `OTHER_SUSPICIOUS`, or `UNKNOWN_UNCERTAIN`. This first target uses a single primary label plus an explicit uncertain state to keep evaluation reliable; multi-signal evidence is retained in sanitized text, not forced into mutually exclusive ground truth. Sources are `HUMAN_VERIFIED`, `PUBLIC_DATASET`, `SYNTHETIC`, `RULE_HEURISTIC`, or `UNVERIFIED`; rule output is weak supervision, never automatic ground truth.
 
 Preprocessing is `sanitization-v0.1`; splits are deterministic 80/10/10 by sanitized duplicate key using a fixed seed, with duplicate detection before splitting. No real training data is created by this foundation. Public data requires recorded dataset name, license, source, version, and transformation before inclusion. Human review should preserve annotator disagreement and ambiguous examples.
