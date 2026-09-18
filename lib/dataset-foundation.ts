@@ -116,6 +116,26 @@ export const datasetSourceMetadataSchema = z.object({
 })
 export type DatasetSourceMetadata = z.infer<typeof datasetSourceMetadataSchema>
 
+export const datasetSourceRegistrySchema = z.object({
+  source_id: z.string().min(1),
+  dataset_name: z.string().min(1),
+  publisher: z.string().min(1),
+  original_url: z.string().url().optional(),
+  license: z.string().min(1),
+  license_url: z.string().url().optional(),
+  access_date: z.string().datetime(),
+  dataset_version: z.string().min(1),
+  original_label_definitions: z.record(z.string(), z.string()),
+  original_sample_count: z.number().int().nonnegative(),
+  provenance_notes: z.string().min(1),
+  intended_use: z.enum(['DEVELOPMENT', 'EVALUATION', 'BOTH']),
+  redistribution_permission: z.enum(['PERMITTED', 'RESTRICTED', 'UNKNOWN']),
+  transformation_notes: z.string().min(1),
+  mapping_review_status: z.enum(['PENDING', 'REVIEWED', 'REJECTED']),
+  approval_state: z.enum(DATASET_APPROVAL_STATES),
+})
+export type DatasetSourceRegistryEntry = z.infer<typeof datasetSourceRegistrySchema>
+
 export const labelMappingSchema = z.object({
   original_label: z.string().min(1),
   trustguard_label: z.enum(DATASET_LABELS),
@@ -136,7 +156,29 @@ export function canUseForEvaluation(metadata: DatasetSourceMetadata) {
   return metadata.approval_state === 'APPROVED_FOR_EVALUATION' && metadata.provenance_status === 'VERIFIED' && metadata.license !== 'UNKNOWN'
 }
 export function validateSourceMetadata(metadata: unknown) { return datasetSourceMetadataSchema.parse(metadata) }
+export function validateSourceRegistryEntry(entry: unknown) { return datasetSourceRegistrySchema.parse(entry) }
 export function validateLabelMapping(mapping: unknown) { return labelMappingSchema.parse(mapping) }
+
+export type DatasetReadiness = { ready: boolean; reasons: string[]; representedClasses: DatasetLabel[]; missingClasses: DatasetLabel[]; underrepresentedClasses: DatasetLabel[] }
+
+export function assessDatasetReadiness(entry: DatasetSourceRegistryEntry, report: DatasetValidationReport, examples: DatasetExample[], mappings: LabelMapping[]): DatasetReadiness {
+  const reasons: string[] = []
+  if (!['APPROVED_FOR_DEVELOPMENT', 'APPROVED_FOR_EVALUATION'].includes(entry.approval_state)) reasons.push('Source approval state is not approved for ML.')
+  if (entry.provenance_notes === 'UNKNOWN' || entry.redistribution_permission === 'UNKNOWN') reasons.push('Provenance or redistribution permission is unknown.')
+  if (entry.mapping_review_status !== 'REVIEWED') reasons.push('Label mapping review is incomplete.')
+  if (!entry.original_label_definitions || Object.keys(entry.original_label_definitions).length === 0) reasons.push('Original label definitions are missing.')
+  if (mappings.some((mapping) => mapping.confidence === 'UNCERTAIN' || !mapping.include)) reasons.push('Uncertain or excluded label mappings require review.')
+  if (!report.valid || report.duplicateCount > 0 || report.conflictingLabelCount > 0) reasons.push('Dataset validation, duplicate, or conflicting-label gates failed.')
+  if (examples.some((example) => example.label_source === 'RULE_HEURISTIC')) reasons.push('RULE_HEURISTIC examples cannot be ground truth.')
+  if (examples.length < 10) reasons.push('Dataset has fewer than 10 usable samples for a meaningful baseline split.')
+  const representedClasses = DATASET_LABELS.filter((label) => examples.some((example) => example.label === label))
+  const missingClasses = DATASET_LABELS.filter((label) => !representedClasses.includes(label))
+  const counts = Object.fromEntries(DATASET_LABELS.map((label) => [label, examples.filter((example) => example.label === label).length])) as Record<DatasetLabel, number>
+  const underrepresentedClasses = DATASET_LABELS.filter((label) => counts[label] > 0 && counts[label] < 2)
+  if (underrepresentedClasses.length) reasons.push(`Underrepresented classes: ${underrepresentedClasses.join(', ')}`)
+  return { ready: reasons.length === 0, reasons, representedClasses, missingClasses, underrepresentedClasses }
+}
+
 
 export function ingestGovernedDataset(rows: ImportedDatasetRow[], metadata: DatasetSourceMetadata, mappings: LabelMapping[]): { examples: DatasetExample[]; report: DatasetValidationReport } {
   const issues: DatasetValidationIssue[] = []
