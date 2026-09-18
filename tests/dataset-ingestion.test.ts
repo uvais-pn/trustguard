@@ -49,6 +49,16 @@ test('owner approval does not bypass source readiness blockers', () => {
   assert.ok(readiness.reasons.some((reason) => reason.includes('governance readiness')))
 })
 
+test('keeps owner-approved UCI-style source blocked until governance readiness is resolved', () => {
+  const uciLike = validateSourceRegistryEntry({ ...registry, source_id: 'uci-sms-spam-collection', dataset_name: 'SMS Spam Collection', original_label_definitions: { ham: 'Non-spam SMS', spam: 'Unsolicited SMS' }, original_sample_count: 5574, owner_decision: 'APPROVE', governance_readiness: 'BLOCKED', redistribution_permission: 'UNKNOWN', mapping_review_status: 'PENDING' })
+  const result = ingestGovernedDataset([], metadata, [...mappings])
+  const readiness = assessDatasetReadiness(uciLike, result.report, result.examples, [...mappings])
+  assert.equal(readiness.ready, false)
+  assert.ok(readiness.reasons.some((reason) => reason.includes('governance readiness')))
+  assert.ok(readiness.reasons.some((reason) => reason.includes('redistribution permission')))
+  assert.ok(readiness.reasons.some((reason) => reason.includes('Label mapping review')))
+})
+
 test('does not allow unknown source labels to become silent classes', () => {
   const result = ingestGovernedDataset([{ sample_id: 's1', text: 'Unclear content', original_label: 'spam' }], metadata, [...mappings])
   assert.equal(result.examples.length, 0)
