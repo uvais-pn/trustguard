@@ -333,6 +333,42 @@ No source is `READY_FOR_IMPORT`. The existing readiness gate remains unchanged i
 - **Import status:** `DATASET_DOWNLOADED = NO`; `DATASET_IMPORTED = NO`; `MODEL_TRAINED = NO`; `ML_DEPENDENCIES = NO`; no raw samples stored; private History unused; production behavior unchanged.
 - **Next gate:** Resolve authoritative Mendeley source verification and source-specific rights, privacy, label, and mapping evidence. Do not perform controlled import until governance readiness is explicitly cleared.
 
+### v0.4.12 — Apache SpamAssassin Corpus Governance Review (2026-09-18)
+
+- **Authoritative source:** Apache SpamAssassin Public Corpus index and readme: https://spamassassin.apache.org/old/publiccorpus/ and https://spamassassin.apache.org/old/publiccorpus/readme.html. Access/review date: 2026-09-18. The archive lists dated bzip2 releases and `readme.html`; the readme identifies the public mail corpus and its intended spam-filter testing use.
+- **Corpus identity:** The authoritative readme documents `spam` (500), `easy_ham` (2,500), `hard_ham` (250), `easy_ham_2` (1,400), and `spam_2` (1,397), totaling 6,047 messages with approximately 31% spam. These counts are documentation-level only; no archive was downloaded.
+- **Provenance:** `PARTIALLY_VERIFIED`. Apache's readme says messages were posted to public fora, sent to the curator with knowledge they might be made public, sent by the curator, or originated as newsletters from public news websites. It identifies real-world email, full headers, address obfuscation, hostname replacement in some cases, dated corpus assembly, and documented cleanup/revision events. It does not establish donor-level rights or privacy clearance for every message.
+- **Software versus messages:** Apache SpamAssassin software is an ASF open-source project, but the corpus readme separately states that copyright for message text remains with the original senders. The Apache software license is therefore not treated as a license for corpus message contents.
+- **Message-level rights:** `BLOCKED`. The readme describes public-origin and donor-context evidence but does not grant a blanket license for every message or establish that all senders authorized commercial model development and redistribution. **Redistribution:** `BLOCKED`; the archive being publicly accessible is not sufficient evidence of unrestricted redistribution. **Commercial use:** `BLOCKED`; no authoritative corpus-level permission for commercial model development or deployment was established. **Derived computational use:** `UNCLEAR`; the documentation describes testing spam filters and invites papers, but does not clearly resolve commercial training/deployment rights.
+- **Privacy governance:** `BLOCKED`. Full headers are reproduced in the documented corpus; possible information includes names, addresses, mailing-list identities, message IDs, URLs, signatures, personal correspondence, and organizational information. The readme documents some address obfuscation and hostname replacement, but not comprehensive anonymization, consent, or residual-risk clearance. It also contains a warning not to use the mails for testing a live system because correspondents received bounce messages. No raw content was downloaded or inspected.
+- **Sanitization:** `READY` technically only. Existing `sanitization-v0.1` can normalize text, redact documented email/phone/account/secret patterns, strip tracking parameters, and cap output; it does not guarantee safe removal of names, headers, organizations, or contextual identity. Technical capability is not privacy or rights approval.
+- **Original labels:** `easy_ham`, `hard_ham`, `easy_ham_2`, `spam`, and `spam_2`. The readme defines ham as non-spam, with `easy_ham` typically lacking spammish signatures, `hard_ham` closer to spam in HTML/phrasing, and the spam groups as spam messages from non-spam-trap sources. Labels are corpus/source categories; the reviewed documentation does not establish a TRUSTGUARD scam annotation process or multi-annotator human verification.
+- **TRUSTGUARD mapping:** `MAPPING_APPROVED` only for a narrow email spam-vs-ham benchmark, preserving original labels and treating `easy_ham`/`hard_ham` as distinct source labels until an explicit benchmark policy is adopted. `spam` is not automatically scam or phishing and is not evidence for credential theft, financial scam, recruitment scam, delivery scam, or impersonation. SpamAssassin spam/ham labels are not automatically ground truth for the TRUSTGUARD scam taxonomy.
+- **Experimental scope:** `SCOPE_APPROVED` only for an isolated historical email spam-vs-ham research benchmark. The corpus does not establish modern SMS/web scam coverage or the complete TRUSTGUARD taxonomy; its dated email domain creates substantial domain shift.
+- **Documented quality/domain evidence:** The archive documents 2002–2005-era dated collections, source categories, counts, MD5-based filenames, revisions removing duplicates and malicious JavaScript, and an identified misclassified message correction. It does not establish modern relevance, complete collection methodology, donor consent, or leak-free experimental partitions. No current scam-category coverage is claimed.
+- **Governance readiness matrix:**
+
+| Requirement | Status |
+|---|---|
+| Authoritative corpus identity | PASS |
+| Provenance | PARTIALLY_VERIFIED |
+| Message-level rights | BLOCKED |
+| Redistribution | BLOCKED |
+| Commercial use | BLOCKED |
+| Privacy governance | BLOCKED |
+| Technical sanitization | PASS technically only |
+| Original labels | PASS |
+| Label semantics | PARTIALLY_VERIFIED |
+| TRUSTGUARD mapping | PASS for narrow benchmark only |
+| Experimental scope | PASS for narrow benchmark only |
+| Documented quality evidence | PARTIALLY_VERIFIED |
+
+- **Governance readiness:** `BLOCKED`; no readiness value is assigned because message-level rights, redistribution, commercial use, and privacy requirements remain unresolved.
+- **Empirical validation:** `DEFERRED_TO_CONTROLLED_IMPORT` — duplicate, conflict, leakage, raw-content sanitization, schema, and deterministic split checks were not performed.
+- **Remaining blockers:** authoritative message-level rights/redistribution/commercial-use resolution; privacy governance and restricted handling decision; controlled-content sanitization review; and later empirical validation after authorization.
+- **Import status:** `DATASET_DOWNLOADED = NO`; `DATASET_IMPORTED = NO`; `MODEL_TRAINED = NO`; `ML_DEPENDENCIES = NO`; raw samples not stored; private History unused; production behavior unchanged.
+- **Next gate:** `SOURCE-SPECIFIC EVIDENCE RESOLUTION` for message rights, redistribution, commercial use, and privacy governance. Do not begin controlled import while readiness remains `BLOCKED`.
+
 Labels are `BENIGN`, `PHISHING`, `CREDENTIAL_THEFT`, `FINANCIAL_SCAM`, `RECRUITMENT_SCAM`, `DELIVERY_SCAM`, `IMPERSONATION`, `OTHER_SUSPICIOUS`, or `UNKNOWN_UNCERTAIN`. This first target uses a single primary label plus an explicit uncertain state to keep evaluation reliable; multi-signal evidence is retained in sanitized text, not forced into mutually exclusive ground truth. Sources are `HUMAN_VERIFIED`, `PUBLIC_DATASET`, `SYNTHETIC`, `RULE_HEURISTIC`, or `UNVERIFIED`; rule output is weak supervision, never automatic ground truth.
 
 Preprocessing is `sanitization-v0.1`; splits are deterministic 80/10/10 by sanitized duplicate key using a fixed seed, with duplicate detection before splitting. No real training data is created by this foundation. Public data requires recorded dataset name, license, source, version, and transformation before inclusion. Human review should preserve annotator disagreement and ambiguous examples.
