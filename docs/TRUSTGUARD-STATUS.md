@@ -259,6 +259,42 @@ No source is `READY_FOR_IMPORT`. The existing readiness gate remains unchanged i
 - **Import status:** Not authorized. Dataset not downloaded, imported, or stored; no dataset version created; no ML dependencies added; no model trained.
 - **Next gate:** `v0.5.0 — CONTROLLED UCI IMPORT, SANITIZATION & EMPIRICAL VALIDATION`, only after governance readiness is explicitly changed to `READY_FOR_IMPORT`. No import occurred in v0.4.9.
 
+### v0.4.10 — UCI Final Governance Resolution (2026-09-18)
+
+- **Candidate / owner decision:** UCI SMS Spam Collection / `OWNER_APPROVED`.
+- **Authoritative source:** UCI dataset 228, DOI `10.24432/C5CC84`; identity, creators, 5,574-instance count, text-file format, `ham`/`spam` labels, CC BY 4.0 dataset-record statement, and citation requirement remain verified. No dataset download or mirror review was used.
+- **Component-rights evidence matrix:**
+  - **Grumbletext spam:** UCI identifies this as a contributing source, but the reviewed UCI record does not establish the original publisher's rights, redistribution permission, or commercial-use permission for the contributed messages. UCI relationship: incorporated source. **Status: BLOCKED; confidence: insufficient.**
+  - **NUS SMS Corpus ham:** UCI identifies this as a contributing source and documents contributor/public-availability context, but the reviewed record does not establish a license or commercial redistribution permission for the underlying messages. UCI relationship: incorporated source. **Status: BLOCKED; confidence: insufficient.**
+  - **Caroline Tagg thesis ham:** UCI identifies this as a contributing source; the reviewed record does not establish rights held by the creator, permission for message redistribution, or commercial-use permission. UCI relationship: incorporated source. **Status: BLOCKED; confidence: insufficient.**
+  - **SMS Spam Corpus v.0.1 Big:** UCI identifies this as a contributing source; the reviewed record does not establish original rights, redistribution permission, or commercial-use permission for the underlying content. UCI relationship: incorporated source. **Status: BLOCKED; confidence: insufficient.**
+  - **Separation of rights:** UCI's dataset-record CC BY 4.0 statement is recorded separately from rights to underlying source material and from permission for TRUSTGUARD commercial model development. No permission is inferred from silence.
+- **Rights / redistribution / commercial use:** `BLOCKED`. Dataset-level license evidence is present, but component-level rights and redistribution/commercial-use evidence are not sufficient for this intended use. Required resolution is authoritative source-by-source permission or a documented rights determination from the owner/legal reviewer; this is not a legal conclusion.
+- **Privacy governance:** `PRIVACY_BLOCKED`. Potential categories include phone numbers, email addresses, names, URLs/tracking identifiers, account or financial references, and personal communications. The source contents have not been inspected because download is prohibited in this gate; residual identification risk and restricted raw handling therefore remain unresolved.
+- **Sanitization:** `PASS` as a technical capability only. Existing `sanitization-v0.1` provides deterministic normalization, tracking-parameter removal, redaction of documented identifiers/secrets, and output limits. Technical capability is not privacy approval and does not authorize raw-data handling.
+- **Original labels:** `UCI_HAM` and `UCI_SPAM`, preserved as source labels. Their meanings are source-level ham/spam categories, not TRUSTGUARD scam ground truth.
+- **Mapping / scope:** `MAPPING_APPROVED` and `SCOPE_APPROVED` only for a separately isolated binary SMS spam-vs-ham benchmark with original labels preserved. `UCI_SPAM` is not automatically `TRUSTGUARD_SCAM`, `PHISHING`, `CREDENTIAL_THEFT`, `FINANCIAL_SCAM`, `RECRUITMENT_SCAM`, `DELIVERY_SCAM`, or `IMPERSONATION`. This benchmark does not establish ground truth for the TRUSTGUARD scam taxonomy.
+- **Pre-import readiness matrix:**
+
+| Requirement | Status |
+|---|---|
+| Source identity | PASS |
+| Provenance | PASS at UCI-record level; component detail limited |
+| Component rights | BLOCKED |
+| Redistribution | BLOCKED |
+| Commercial use | BLOCKED |
+| Privacy governance | BLOCKED |
+| Sanitization path | PASS technically |
+| Original labels | PASS |
+| Mapping approval | PASS for narrow benchmark only |
+| Experimental scope | PASS for binary spam-vs-ham benchmark only |
+
+- **Empirical validation:** `DEFERRED_TO_V0.5.0` — duplicate validation, conflicting-label validation, leakage validation, controlled sanitization, schema validation, and deterministic split require controlled dataset contents and are not claimed complete.
+- **Governance readiness:** `BLOCKED`. `GOVERNANCE_READINESS_3` is not assigned because mandatory rights, redistribution, commercial-use, and privacy requirements remain unresolved.
+- **Remaining blockers:** authoritative source-by-source rights/redistribution/commercial-use resolution; privacy governance decision after controlled-content review; and the intentionally deferred v0.5.0 empirical validations.
+- **Import status:** not authorized; dataset downloaded `NO`, imported `NO`, raw samples stored `NO`, private History used `NO`, ML dependencies added `NO`, model trained `NO`, production behavior changed `NO`.
+- **Next gate:** Resolve the documented source-by-source rights and privacy evidence blockers before any controlled import authorization. Do not start v0.5.0 while governance remains `BLOCKED`.
+
 Labels are `BENIGN`, `PHISHING`, `CREDENTIAL_THEFT`, `FINANCIAL_SCAM`, `RECRUITMENT_SCAM`, `DELIVERY_SCAM`, `IMPERSONATION`, `OTHER_SUSPICIOUS`, or `UNKNOWN_UNCERTAIN`. This first target uses a single primary label plus an explicit uncertain state to keep evaluation reliable; multi-signal evidence is retained in sanitized text, not forced into mutually exclusive ground truth. Sources are `HUMAN_VERIFIED`, `PUBLIC_DATASET`, `SYNTHETIC`, `RULE_HEURISTIC`, or `UNVERIFIED`; rule output is weak supervision, never automatic ground truth.
 
 Preprocessing is `sanitization-v0.1`; splits are deterministic 80/10/10 by sanitized duplicate key using a fixed seed, with duplicate detection before splitting. No real training data is created by this foundation. Public data requires recorded dataset name, license, source, version, and transformation before inclusion. Human review should preserve annotator disagreement and ambiguous examples.
