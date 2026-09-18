@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "test:risk-engine": "node --experimental-strip-types --test tests/risk-engine-regression.test.ts",
     "start": "next start"
   },
   "dependencies": {
