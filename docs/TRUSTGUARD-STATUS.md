@@ -295,6 +295,44 @@ No source is `READY_FOR_IMPORT`. The existing readiness gate remains unchanged i
 - **Import status:** not authorized; dataset downloaded `NO`, imported `NO`, raw samples stored `NO`, private History used `NO`, ML dependencies added `NO`, model trained `NO`, production behavior changed `NO`.
 - **Next gate:** Resolve the documented source-by-source rights and privacy evidence blockers before any controlled import authorization. Do not start v0.5.0 while governance remains `BLOCKED`.
 
+### v0.4.11 — Mendeley Source-Specific Governance Review (2026-09-18)
+
+- **Source:** Mendeley SMS Phishing Dataset; existing registry candidate `mendeley-sms-phishing-2022`; owner decision `OWNER_APPROVED`.
+- **Authoritative record:** https://data.mendeley.com/datasets/f45bkkt8n8/1. The record could not be reliably accessed during this review. Therefore exact title/version metadata, DOI, authors, publisher, publication/update dates, file types, access conditions, associated publication, citation requirements, and record-level license are `SOURCE_VERIFICATION = BLOCKED` rather than inferred from mirrors or search snippets.
+- **Provenance:** `UNVERIFIED`. The reviewed evidence does not establish whether messages are real, synthetic, generated, or mixed; collection method; underlying source; transformations; author redistribution rights; or whether the publisher license covers the actual message content.
+- **Dataset license:** `UNKNOWN / BLOCKED` until the authoritative Mendeley record is directly verified.
+- **Underlying-content rights:** `BLOCKED`. Mendeley hosting or a record-level license cannot, without authoritative evidence, establish rights to redistribute the underlying messages.
+- **Redistribution:** `BLOCKED`; no reliable authoritative evidence reviewed.
+- **Commercial use:** `BLOCKED`. Research accessibility or public downloadability is not evidence of commercial model-development permission, derivative-data permission, or trained-model deployment permission.
+- **Privacy governance:** `BLOCKED`. Existing discovery notes suggest possible URL, email, and phone attributes, but the authoritative record did not reliably establish whether content is anonymized, redacted, synthetic, consented, or subject to source restrictions. No raw content was downloaded or inspected.
+- **Sanitization:** `READY` as a technical capability only through existing `sanitization-v0.1`; this does not constitute privacy approval or authorize import.
+- **Original labels:** Existing candidate metadata reports `ham`, `spam`, and `smishing`, but the authoritative record and exact definitions were not reliably verified in this review. Label semantics, annotation methodology, annotator verification, agreement, and real/synthetic composition are `UNVERIFIED`.
+- **TRUSTGUARD mapping:** `MAPPING_BLOCKED`. No label is automatically mapped to `PHISHING`, `CREDENTIAL_THEFT`, `FINANCIAL_SCAM`, `RECRUITMENT_SCAM`, `DELIVERY_SCAM`, or `IMPERSONATION`. A phishing/smishing label is not automatically ground truth for the complete TRUSTGUARD scam taxonomy.
+- **Experimental scope:** `UNDEFINED` pending authoritative label and provenance evidence. A future narrow smishing/phishing benchmark may be considered only after the source label definition and rights/privacy gates pass; no broader claim is permitted.
+- **Documented quality evidence:** `BLOCKED/UNKNOWN` for verified dataset size, class balance, collection methodology, annotation quality, duplicate handling, train/test separation, temporal/language/domain coverage, synthetic/real composition, bias, and benchmark leakage. These are deferred to controlled import only after authorization, not treated as passed.
+- **Governance readiness matrix:**
+
+| Requirement | Status |
+|---|---|
+| Authoritative source | BLOCKED — SOURCE_VERIFICATION |
+| Provenance | UNVERIFIED |
+| Dataset license | BLOCKED |
+| Underlying-content rights | BLOCKED |
+| Redistribution | BLOCKED |
+| Commercial use | BLOCKED |
+| Privacy governance | BLOCKED |
+| Technical sanitization | PASS technically only |
+| Label semantics | UNVERIFIED |
+| TRUSTGUARD mapping | BLOCKED |
+| Intended experimental scope | UNDEFINED |
+| Documented quality evidence | UNKNOWN/BLOCKED |
+
+- **Governance readiness:** `BLOCKED`; no readiness value is assigned because mandatory source, rights, privacy, label, mapping, and scope evidence is incomplete.
+- **Empirical validation:** `DEFERRED_TO_CONTROLLED_IMPORT` — exact/normalized duplicates, conflicts, leakage, actual sanitization, schema validation, and deterministic split validation require an authorized controlled import and are not claimed complete.
+- **Remaining blockers:** reliable access to and verification of the authoritative Mendeley record; exact license and citation terms; underlying-message provenance and rights; redistribution/commercial-use evidence; privacy/anonymization evidence; exact label definitions and annotation method; approved narrow TRUSTGUARD mapping and scope.
+- **Import status:** `DATASET_DOWNLOADED = NO`; `DATASET_IMPORTED = NO`; `MODEL_TRAINED = NO`; `ML_DEPENDENCIES = NO`; no raw samples stored; private History unused; production behavior unchanged.
+- **Next gate:** Resolve authoritative Mendeley source verification and source-specific rights, privacy, label, and mapping evidence. Do not perform controlled import until governance readiness is explicitly cleared.
+
 Labels are `BENIGN`, `PHISHING`, `CREDENTIAL_THEFT`, `FINANCIAL_SCAM`, `RECRUITMENT_SCAM`, `DELIVERY_SCAM`, `IMPERSONATION`, `OTHER_SUSPICIOUS`, or `UNKNOWN_UNCERTAIN`. This first target uses a single primary label plus an explicit uncertain state to keep evaluation reliable; multi-signal evidence is retained in sanitized text, not forced into mutually exclusive ground truth. Sources are `HUMAN_VERIFIED`, `PUBLIC_DATASET`, `SYNTHETIC`, `RULE_HEURISTIC`, or `UNVERIFIED`; rule output is weak supervision, never automatic ground truth.
 
 Preprocessing is `sanitization-v0.1`; splits are deterministic 80/10/10 by sanitized duplicate key using a fixed seed, with duplicate detection before splitting. No real training data is created by this foundation. Public data requires recorded dataset name, license, source, version, and transformation before inclusion. Human review should preserve annotator disagreement and ambiguous examples.
