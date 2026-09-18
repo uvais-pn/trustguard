@@ -140,6 +140,71 @@ Inspected the frontend checker, API routes, risk engine, local History, Scam Int
 
 **Consistency audit result:** PASS. Exact next gate remains: **PROJECT OWNER DATASET DECISION → SOURCE-SPECIFIC LICENSE/PRIVACY/LABEL-MAPPING APPROVAL → IMPORT**.
 
+### v0.4.6 — Dataset Second Review (2026-09-18)
+
+Owner decision for all four candidates: **REQUEST_MORE_REVIEW**. This review used source metadata and documentation only; no archive, file, or raw message was downloaded or processed.
+
+#### UCI SMS Spam Collection
+
+- **Provenance:** **PARTIALLY VERIFIED**. The authoritative UCI record identifies Almeida, Hidalgo, and Yamakami's 2011 paper, 5,574 text instances, and four contributing sources: Grumbletext spam, NUS SMS ham, Caroline Tagg thesis ham, and SMS Spam Corpus v.0.1 Big. The source describes public/free-for-research collection and the NUS contributors' awareness of public availability, but component-rights reconciliation remains incomplete.
+- **License/commercial clarity:** **REVIEW_REQUIRED**. UCI's current record exposes a CC BY 4.0 listing, but the record also identifies component corpora and does not establish that one license overrides every component's terms. Dataset reuse, redistribution, derivative datasets, model training, and commercial deployment are therefore not all clearly established. Attribution is required by the stated CC BY terms; legal review is required for component compatibility.
+- **Privacy:** **REQUIRES_SANITIZATION**. UCI documents raw SMS text and examples containing telephone numbers, URLs, and names; it does not establish that all personal or sensitive content has been removed. Credentials/OTP presence is not established from metadata and remains unknown.
+- **Labels/mapping:** Original labels are `ham` and `spam`; they are source-provided/public-dataset labels, not TRUSTGUARD human verification. `ham` → `BENIGN` is **UNCERTAIN**; `spam` → `OTHER_SUSPICIOUS` is **APPROXIMATE**. Spam is not equivalent to scam, phishing, credential theft, financial scam, recruitment scam, delivery scam, or impersonation. Mapping review required.
+- **Domain shift:** English SMS, historical collection period, mixed UK/Singapore/other sources, and spam-filtering purpose. It supports a binary spam-vs-ham development experiment, not a modern multiclass TRUSTGUARD scam detector or proof of current student/job/payment/OTP/impersonation coverage.
+- **Leakage:** **NOT YET TESTED**. Component overlap, near-duplicate templates, source artifacts, and non-chronological ordering must be audited after governed import; metadata cannot establish their absence.
+- **Technical suitability:** Text and labels are machine-readable and compatible with an offline TF-IDF + Logistic Regression experiment after sanitization, duplicate audit, and explicit mapping policy. It is not production evidence.
+- **APPROVAL WOULD REQUIRE:** component license/rights reconciliation; commercial-use and redistribution confirmation; privacy/sanitization review; original-label semantics and mapping approval; duplicate/conflict audit; intended development/evaluation scope.
+- **State:** `REVIEW_REQUIRED`.
+
+#### Mendeley SMS Phishing Dataset
+
+- **Provenance:** **REVIEW_REQUIRED**. The previously recorded authoritative Mendeley record is https://data.mendeley.com/datasets/f45bkkt8n8/1. The discovery record reports 5,971 messages with `ham`, `spam`, and `smishing`, but the source page was not reliably retrievable in this review; collection method, publication details, label definitions, and transformations are not independently verified here.
+- **License/commercial clarity:** **UNKNOWN / REQUIRES LEGAL REVIEW**. The earlier record reported CC BY 4.0, but this review cannot confirm that statement from the authoritative page. Dataset reuse, redistribution, derivative data, model training, and commercial deployment are not clear.
+- **Privacy:** **PRIVACY_REVIEW_REQUIRED**. Prior source evidence reported URL/email/phone attributes, which creates direct PII and identifier risk. Sanitization requirements, credentials/OTP presence, and whether messages are real, synthetic, or mixed remain unverified.
+- **Labels/mapping:** Reported labels are `ham`, `spam`, `smishing`; label source and operational definitions are **UNVERIFIED**. `smishing` → `PHISHING` is **APPROXIMATE** only after definition review; `spam` and `ham` remain **UNCERTAIN/APPROXIMATE**, not automatic TRUSTGUARD labels.
+- **Domain shift:** Potentially close to SMS/phishing, but language, geography, period, collection process, and representation of job, payment, delivery, impersonation, and OTP scams are unknown. It cannot be treated as representative until documented.
+- **Leakage:** **NOT YET TESTED**. URL/phone/email variants and campaign templates could create near-duplicates; metadata is insufficient.
+- **Technical suitability:** Potentially compatible with a smishing-focused offline baseline if text, labels, license, and provenance are verified. Multiclass TRUSTGUARD suitability is not established.
+- **APPROVAL WOULD REQUIRE:** direct source verification; exact license and commercial-use terms; collection/label-method evidence; real/synthetic classification; privacy review and sanitization plan; mapping approval; duplicate/leakage audit; intended scope.
+- **State:** `REVIEW_REQUIRED`.
+
+#### Apache SpamAssassin Public Corpus
+
+- **Provenance:** **PARTIALLY VERIFIED**. The official Apache index exposes dated archive families such as `easy_ham`, `hard_ham`, and `spam` from 2002–2005 and a readme. The index establishes corpus families and release dates, but not complete collection methodology or independent label quality for every message.
+- **License/commercial clarity:** **UNKNOWN / REQUIRES LEGAL REVIEW**. Public Apache hosting does not itself grant commercial reuse or redistribution rights for original email content. The archive index does not provide a blanket dataset license, and message-level rights may differ. Model-training and commercial deployment permissions are not established.
+- **Privacy:** **PRIVACY_REVIEW_REQUIRED**. Email corpora may contain headers, sender/recipient addresses, signatures, quoted correspondence, URLs, names, and organizational information. No privacy-safe treatment can be established without governed sanitization review.
+- **Labels/mapping:** Original corpus families are `easy_ham`, `hard_ham`, and `spam`; these are source-provided corpus labels, not TRUSTGUARD human verification. Ham → `BENIGN` and spam → `OTHER_SUSPICIOUS` are **APPROXIMATE** only; spam is not scam. No direct phishing/credential/financial/recruitment/delivery/impersonation mapping is established.
+- **Domain shift:** Historical email spam-filtering corpus, not SMS and not a scam-category corpus. It may support a binary legacy email-spam experiment, but not current mobile scam behavior or TRUSTGUARD's intended taxonomy.
+- **Leakage:** **NOT YET TESTED**. Repeated templates, quoted chains, headers, filenames, and archive/source artifacts require post-import checks. Exact governed counts and class distribution remain to be established without importing.
+- **Technical suitability:** Text classification is technically feasible, but preprocessing, header policy, privacy sanitization, and rights review are substantial blockers. It is not production evidence.
+- **APPROVAL WOULD REQUIRE:** message-level rights review; commercial/reuse/redistribution confirmation; privacy treatment; exact count/label audit; header and metadata policy; duplicate/quoted-chain leakage audit; explicit binary-experiment scope.
+- **State:** `REVIEW_REQUIRED`.
+
+#### CMU/CALO Enron Email Dataset
+
+- **Provenance:** **PARTIALLY VERIFIED**. The official CMU page identifies the CALO Project, about 150 users, approximately 0.5M messages, FERC investigation origin, a May 7, 2015 version, removed attachments, redactions requested by affected employees, and address normalization. The page also documents integrity/preparation limitations and privacy sensitivity.
+- **License/commercial clarity:** **UNKNOWN / REQUIRES LEGAL REVIEW**. The CMU page describes research distribution but does not state a standard license granting commercial reuse, redistribution, derivative-dataset, model-training, or commercial-deployment rights. Public availability is not permission.
+- **Privacy:** **UNSUITABLE/UNCLEAR for the first baseline**. The source describes real correspondence, organizational information, headers/addresses, redaction history, and affected employees. Sensitive third-party information may remain; privacy review and a defensible treatment plan are required.
+- **Labels/mapping:** No TRUSTGUARD scam labels are documented. There is no defensible direct mapping to `BENIGN`, `PHISHING`, or the scam categories; **INCOMPATIBLE** without a new governed annotation project. New annotation would be a separate approval and privacy decision.
+- **Domain shift:** Historical organizational email, mostly senior Enron management, not student/mobile scam messages. It lacks documented target labels and does not establish modern phishing, payment, OTP, job, delivery, or impersonation coverage.
+- **Leakage:** **NOT YET TESTED**. Threads, quoted replies, sender identity, headers, chronological/context artifacts, redactions, and repeated correspondence create substantial audit requirements.
+- **Technical suitability:** Suitable only for separate email-NLP or representation research after legal/privacy review; not suitable for the first labeled TRUSTGUARD scam baseline as currently distributed.
+- **APPROVAL WOULD REQUIRE:** license and commercial-use evidence; privacy/legal decision for real correspondence; annotation design and approval; header/identity handling; duplicate/thread leakage audit; explicit separation from the first scam-classification experiment.
+- **State:** `REVIEW_REQUIRED`.
+
+#### Neutral approval-readiness matrix
+
+| Candidate | Provenance | License | Commercial clarity | Privacy | Labels | Mapping | Domain fit | Leakage risk | Technical fit | Approval blockers |
+|---|---|---|---|---|---|---|---|---|---|---|
+| UCI SMS Spam Collection | PARTIALLY VERIFIED | REVIEW REQUIRED | REVIEW REQUIRED | REQUIRES SANITIZATION | PARTIALLY VERIFIED | REVIEW REQUIRED | PARTIALLY VERIFIED | NOT YET TESTED | PARTIALLY VERIFIED | component rights, privacy, mapping, duplicate audit |
+| Mendeley SMS Phishing Dataset | REVIEW REQUIRED | UNKNOWN / LEGAL REVIEW | UNKNOWN | PRIVACY REVIEW REQUIRED | UNVERIFIED | REVIEW REQUIRED | UNKNOWN | NOT YET TESTED | REVIEW REQUIRED | source verification, license, provenance, privacy, labels |
+| SpamAssassin Public Corpus | PARTIALLY VERIFIED | UNKNOWN / LEGAL REVIEW | UNKNOWN | PRIVACY REVIEW REQUIRED | PARTIALLY VERIFIED | REVIEW REQUIRED | PARTIALLY VERIFIED | NOT YET TESTED | PARTIALLY VERIFIED | message rights, privacy, exact counts, leakage |
+| CMU/CALO Enron Email Dataset | PARTIALLY VERIFIED | UNKNOWN / LEGAL REVIEW | UNKNOWN | UNSUITABLE/UNCLEAR | INCOMPATIBLE | BLOCKED | PARTIALLY VERIFIED | NOT YET TESTED | BLOCKED for first baseline | license, privacy, annotation, leakage |
+
+**Second-review conclusion:** all four owner-directed `REQUEST_MORE_REVIEW` states remain `REVIEW_REQUIRED`. No candidate became `APPROVAL_READY_FOR_OWNER`; no candidate was ranked, selected, approved, downloaded, or imported. The next action is **PROJECT OWNER FINAL DATASET DECISION** after the source-specific blockers above are resolved.
+
+**Governance invariants:** raw dataset downloaded `NO`; raw samples stored `NO`; dataset imported `NO`; private History used `NO`; ML dependencies installed `NO`; model trained `NO`; production behavior changed `NO`.
+
 Labels are `BENIGN`, `PHISHING`, `CREDENTIAL_THEFT`, `FINANCIAL_SCAM`, `RECRUITMENT_SCAM`, `DELIVERY_SCAM`, `IMPERSONATION`, `OTHER_SUSPICIOUS`, or `UNKNOWN_UNCERTAIN`. This first target uses a single primary label plus an explicit uncertain state to keep evaluation reliable; multi-signal evidence is retained in sanitized text, not forced into mutually exclusive ground truth. Sources are `HUMAN_VERIFIED`, `PUBLIC_DATASET`, `SYNTHETIC`, `RULE_HEURISTIC`, or `UNVERIFIED`; rule output is weak supervision, never automatic ground truth.
 
 Preprocessing is `sanitization-v0.1`; splits are deterministic 80/10/10 by sanitized duplicate key using a fixed seed, with duplicate detection before splitting. No real training data is created by this foundation. Public data requires recorded dataset name, license, source, version, and transformation before inclusion. Human review should preserve annotator disagreement and ambiguous examples.
