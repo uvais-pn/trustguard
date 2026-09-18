@@ -65,6 +65,12 @@ test('does not allow unknown source labels to become silent classes', () => {
   assert.ok(result.report.issues.some((issue) => issue.code === 'LABEL_MAPPING_MISSING'))
 })
 
+test('preserves UCI spam as a source label rather than silently mapping it to scam', () => {
+  const result = ingestGovernedDataset([{ sample_id: 's1', text: 'Unsolicited message', original_label: 'spam' }], metadata, [{ original_label: 'spam', trustguard_label: 'OTHER_SUSPICIOUS', rationale: 'Spam is not equivalent to a specific TRUSTGUARD scam category.', confidence: 'APPROXIMATE', include: true }])
+  assert.equal(result.examples[0].label, 'OTHER_SUSPICIOUS')
+  assert.equal(result.report.originalLabelCounts.spam, 1)
+})
+
 test('keeps readiness blocked for an undersized candidate dataset', () => {
   const result = ingestGovernedDataset([{ sample_id: 's1', text: 'Verify account', original_label: 'phishing' }], metadata, [...mappings])
   const readiness = assessDatasetReadiness(registry, result.report, result.examples, [...mappings])
