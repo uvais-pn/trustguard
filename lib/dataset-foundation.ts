@@ -213,6 +213,21 @@ export function ingestGovernedDataset(rows: ImportedDatasetRow[], metadata: Data
   return { examples, report: { valid: issues.length === 0 && examples.length > 0, issues, totalSamples: rows.length, usableSamples: examples.length, excludedSamples: rows.length - examples.length, originalLabelCounts, trustguardLabelCounts, duplicateCount, conflictingLabelCount, splitCounts } }
 }
 
+export const DATASET_DISCOVERY_CANDIDATES = [
+  {
+    source_id: 'uci-sms-spam-collection', dataset_name: 'SMS Spam Collection', publisher: 'UCI Machine Learning Repository / Almeida, Hidalgo, Yamakami', original_url: 'https://archive.ics.uci.edu/dataset/228/sms+spam+collection', license: 'CC BY 4.0 (UCI listing)', license_url: 'https://creativecommons.org/licenses/by/4.0/', access_date: '2026-09-18', dataset_version: 'UCI dataset 228', original_sample_count: 5574, original_labels: ['ham', 'spam'], dataset_type: 'MIXED', provenance_status: 'DOCUMENTED', privacy_status: 'REVIEW_REQUIRED', label_compatibility: 'APPROXIMATE', approval_state: 'REVIEW_REQUIRED', notes: 'Official UCI page documents the contributing corpora, text-only file, labels, 5,574 instances, and public availability. “spam” is not automatically a TRUSTGUARD scam class; source-level label definitions and sanitized review are required.'
+  },
+  {
+    source_id: 'mendeley-sms-phishing-2022', dataset_name: 'SMS Phishing Dataset', publisher: 'Sandhya Mishra and Devpriya Soni / Mendeley Data', original_url: 'https://data.mendeley.com/datasets/f45bkkt8n8/1', license: 'CC BY 4.0 (search result; verify on source before approval)', license_url: 'https://creativecommons.org/licenses/by/4.0/', access_date: '2026-09-18', dataset_version: 'Mendeley revision 1', original_sample_count: 5971, original_labels: ['spam', 'smishing', 'ham'], dataset_type: 'UNKNOWN', provenance_status: 'DOCUMENTED', privacy_status: 'REVIEW_REQUIRED', label_compatibility: 'APPROXIMATE', approval_state: 'REVIEW_REQUIRED', notes: 'Official-source search evidence describes 4,844 ham, 489 spam, and 638 smishing messages plus URL/email/phone attributes. “smishing” may support PHISHING only after definition review; no raw content was downloaded.'
+  },
+  {
+    source_id: 'apache-spamassassin-public-corpus', dataset_name: 'SpamAssassin Public Corpus', publisher: 'Apache SpamAssassin', original_url: 'https://spamassassin.apache.org/old/publiccorpus/', license: 'Public-domain/freely redistributable claim requires text-level review', license_url: 'https://spamassassin.apache.org/old/publiccorpus/', access_date: '2026-09-18', dataset_version: 'Public corpus page', original_sample_count: 0, original_labels: ['ham', 'spam'], dataset_type: 'REAL-WORLD', provenance_status: 'DOCUMENTED', privacy_status: 'REVIEW_REQUIRED', label_compatibility: 'APPROXIMATE', approval_state: 'REVIEW_REQUIRED', notes: 'Official Apache source describes spam/ham mail corpora, but sample count and rights for individual message text require verification. Not approved.'
+  },
+  {
+    source_id: 'cmu-enron-email-dataset', dataset_name: 'Enron Email Dataset', publisher: 'CALO Project / CMU', original_url: 'https://www.cs.cmu.edu/~enron/', license: 'UNKNOWN', license_url: '', access_date: '2026-09-18', dataset_version: 'May 7, 2015 version', original_sample_count: 500000, original_labels: [], dataset_type: 'REAL-WORLD', provenance_status: 'DOCUMENTED', privacy_status: 'REVIEW_REQUIRED', label_compatibility: 'INCOMPATIBLE', approval_state: 'REVIEW_REQUIRED', notes: 'Official page describes about 0.5M real emails, redactions, privacy concerns, and no scam labels. Not suitable for the first labeled scam-message baseline without a separate governed annotation and legal/privacy review.'
+  }
+] as const
+
 export const FUTURE_BASELINE_EXPERIMENT = {
   name: 'TF-IDF + Logistic Regression',
   input: 'sanitized_text',
