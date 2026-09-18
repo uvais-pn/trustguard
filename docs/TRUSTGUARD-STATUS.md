@@ -108,6 +108,21 @@ No numerical score or winner is assigned. A public source is not automatically a
 
 For each candidate, choose **APPROVE**, **REJECT**, or **REQUEST MORE REVIEW**. Approval must identify the source, permitted intended use, license evidence, privacy treatment, original-to-TRUSTGUARD label mapping, and whether approval is for development or evaluation. The system must not select a dataset or promote any candidate automatically.
 
+### Truthfulness & Demo Integrity Audit — v0.4.5 (2026-09-18)
+
+Inspected the frontend checker, API routes, risk engine, local History, Scam Intelligence, Pattern Recognition, OCR, URL analysis, incident reports, recovery/verification guidance, dataset/ML status, security capability matrix, and repository claims.
+
+- **Unsupported claims removed/clarified:** 1 demo-label ambiguity corrected. The three built-in examples are now explicitly labeled `DEMO EXAMPLE`; they are not written to History until the user analyzes them, and local intelligence is calculated only from stored analyzed incidents.
+- **Supported capabilities:** deterministic content/risk analysis, structured evidence, heuristic score (not probability), attack-chain signals, local History, local Scam Intelligence, local Pattern Recognition, user-provided screenshot OCR, URL structural analysis, recovery and verification guidance, incident reports, and optional AI explanation when the response contract succeeds.
+- **AI presentation:** successful contract-validated responses show `AI ANALYSIS AVAILABLE`; failures show `AI UNAVAILABLE — RULE-BASED ANALYSIS SHOWN`. AI remains secondary decision support; rules and evidence remain authoritative.
+- **Explicit boundaries:** no global or real-time threat intelligence, live threat counts, IP spoofing/packet analysis, malware runtime detection, domain reputation, sender verification, campaign linkage, trained production classifier, accuracy percentage, approved dataset, or training from private History.
+- **Demo/data integrity:** no fabricated incidents, campaign clusters, global statistics, users, detections, testimonials, or analytics were added. Demo examples are synthetic interface demonstrations and are not real events or threat intelligence. No raw dataset, raw sample, private content, or external threat feed was introduced.
+- **Network boundary:** an IP address used in a URL may be reported as a URL-structure observation only; it is not IP spoofing or source-IP validation.
+- **ML status:** dataset candidates remain `REVIEW_REQUIRED`; no dataset is approved/imported and no model is trained. Training remains blocked.
+- **Production behavior:** no risk scoring, backend contract, storage model, or external provider was changed. The only code change is explicit labeling of existing synthetic examples.
+
+**Audit result:** PASS for the inspected implementation, with demo examples explicitly labeled and unsupported capability boundaries documented. Exact next gate remains: **PROJECT OWNER DATASET DECISION → SOURCE-SPECIFIC APPROVAL → IMPORT**.
+
 Labels are `BENIGN`, `PHISHING`, `CREDENTIAL_THEFT`, `FINANCIAL_SCAM`, `RECRUITMENT_SCAM`, `DELIVERY_SCAM`, `IMPERSONATION`, `OTHER_SUSPICIOUS`, or `UNKNOWN_UNCERTAIN`. This first target uses a single primary label plus an explicit uncertain state to keep evaluation reliable; multi-signal evidence is retained in sanitized text, not forced into mutually exclusive ground truth. Sources are `HUMAN_VERIFIED`, `PUBLIC_DATASET`, `SYNTHETIC`, `RULE_HEURISTIC`, or `UNVERIFIED`; rule output is weak supervision, never automatic ground truth.
 
 Preprocessing is `sanitization-v0.1`; splits are deterministic 80/10/10 by sanitized duplicate key using a fixed seed, with duplicate detection before splitting. No real training data is created by this foundation. Public data requires recorded dataset name, license, source, version, and transformation before inclusion. Human review should preserve annotator disagreement and ambiguous examples.
