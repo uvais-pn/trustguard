@@ -6,6 +6,10 @@ export const DATASET_SPLIT_SEED = 'trustguard-split-v0.1'
 
 export const DATASET_LABELS = ['BENIGN', 'PHISHING', 'CREDENTIAL_THEFT', 'FINANCIAL_SCAM', 'RECRUITMENT_SCAM', 'DELIVERY_SCAM', 'IMPERSONATION', 'OTHER_SUSPICIOUS', 'UNKNOWN_UNCERTAIN'] as const
 export const LABEL_SOURCES = ['HUMAN_VERIFIED', 'PUBLIC_DATASET', 'SYNTHETIC', 'RULE_HEURISTIC', 'UNVERIFIED'] as const
+export const DATASET_APPROVAL_STATES = ['DISCOVERED', 'PROVENANCE_PENDING', 'LICENSE_PENDING', 'REVIEW_REQUIRED', 'APPROVED_FOR_DEVELOPMENT', 'APPROVED_FOR_EVALUATION', 'REJECTED'] as const
+export const LABEL_MAPPING_CONFIDENCE = ['EXACT', 'APPROXIMATE', 'UNCERTAIN'] as const
+export type DatasetApprovalState = (typeof DATASET_APPROVAL_STATES)[number]
+export type LabelMappingConfidence = (typeof LABEL_MAPPING_CONFIDENCE)[number]
 
 export const datasetExampleSchema = z.object({
   sample_id: z.string().min(1),
@@ -93,6 +97,79 @@ export const DATASET_PRIVACY_POLICY = {
   removed: ['raw_message', 'raw_ocr_text', 'full_analysis_result', 'history_id', 'risk_score', 'sender_identity', 'tracking_parameters'],
   neverStore: ['passwords', 'OTP values', 'API keys', 'access tokens', 'session tokens', 'authentication cookies', 'private credentials'],
 } as const
+
+export const datasetSourceMetadataSchema = z.object({
+  dataset_name: z.string().min(1),
+  dataset_version: z.string().min(1),
+  publisher: z.string().min(1),
+  source_url: z.string().url().optional(),
+  license: z.string().min(1),
+  license_url: z.string().url().optional(),
+  access_date: z.string().datetime(),
+  original_label_definitions: z.record(z.string(), z.string()).default({}),
+  original_dataset_size: z.number().int().nonnegative(),
+  transformation: z.string().min(1),
+  label_mapping_notes: z.string().min(1),
+  known_limitations: z.string().min(1),
+  provenance_status: z.enum(['VERIFIED', 'UNKNOWN', 'INCOMPLETE']),
+  approval_state: z.enum(DATASET_APPROVAL_STATES),
+})
+export type DatasetSourceMetadata = z.infer<typeof datasetSourceMetadataSchema>
+
+export const labelMappingSchema = z.object({
+  original_label: z.string().min(1),
+  trustguard_label: z.enum(DATASET_LABELS),
+  rationale: z.string().min(1),
+  confidence: z.enum(LABEL_MAPPING_CONFIDENCE),
+  include: z.boolean(),
+})
+export type LabelMapping = z.infer<typeof labelMappingSchema>
+
+export type ImportedDatasetRow = { sample_id: string; text: string; original_label: string; input_type?: DatasetExample['input_type']; created_at?: string; label_source?: typeof LABEL_SOURCES[number] }
+export type DatasetValidationIssue = { code: string; message: string; sample_id?: string }
+export type DatasetValidationReport = { valid: boolean; issues: DatasetValidationIssue[]; totalSamples: number; usableSamples: number; excludedSamples: number; originalLabelCounts: Record<string, number>; trustguardLabelCounts: Record<DatasetLabel, number>; duplicateCount: number; conflictingLabelCount: number; splitCounts: Record<DatasetExample['split'], number> }
+
+export function canUseForTraining(metadata: DatasetSourceMetadata) {
+  return metadata.approval_state === 'APPROVED_FOR_DEVELOPMENT' || metadata.approval_state === 'APPROVED_FOR_EVALUATION'
+}
+export function canUseForEvaluation(metadata: DatasetSourceMetadata) {
+  return metadata.approval_state === 'APPROVED_FOR_EVALUATION' && metadata.provenance_status === 'VERIFIED' && metadata.license !== 'UNKNOWN'
+}
+export function validateSourceMetadata(metadata: unknown) { return datasetSourceMetadataSchema.parse(metadata) }
+export function validateLabelMapping(mapping: unknown) { return labelMappingSchema.parse(mapping) }
+
+export function ingestGovernedDataset(rows: ImportedDatasetRow[], metadata: DatasetSourceMetadata, mappings: LabelMapping[]): { examples: DatasetExample[]; report: DatasetValidationReport } {
+  const issues: DatasetValidationIssue[] = []
+  const examples: DatasetExample[] = []
+  const originalLabelCounts: Record<string, number> = {}
+  const trustguardLabelCounts = Object.fromEntries(DATASET_LABELS.map((label) => [label, 0])) as Record<DatasetLabel, number>
+  const seen = new Map<string, string>()
+  let duplicateCount = 0
+  let conflictingLabelCount = 0
+  if (!canUseForTraining(metadata)) issues.push({ code: 'SOURCE_NOT_APPROVED', message: 'Source is not approved for development or evaluation.' })
+  if (metadata.provenance_status !== 'VERIFIED') issues.push({ code: 'PROVENANCE_NOT_VERIFIED', message: 'Source provenance is not verified.' })
+  if (metadata.license === 'UNKNOWN') issues.push({ code: 'LICENSE_UNKNOWN', message: 'Source license or usage permission is unknown.' })
+  for (const row of rows) {
+    originalLabelCounts[row.original_label] = (originalLabelCounts[row.original_label] ?? 0) + 1
+    if (row.label_source === 'RULE_HEURISTIC') { issues.push({ code: 'RULE_HEURISTIC_NOT_GROUND_TRUTH', message: 'RULE_HEURISTIC labels cannot enter governed training or evaluation data.', sample_id: row.sample_id }); continue }
+    const mapping = mappings.find((candidate) => candidate.original_label === row.original_label)
+    if (!mapping) { issues.push({ code: 'LABEL_MAPPING_MISSING', message: `No mapping for source label ${row.original_label}`, sample_id: row.sample_id }); continue }
+    const sanitized = sanitizeDatasetText(row.text)
+    if (!sanitized || /\[REDACTED\]/.test(sanitized) && /password|token|secret|api[_ -]?key/i.test(row.text)) issues.push({ code: 'SENSITIVE_CONTENT_REVIEW', message: 'Sample contains redacted sensitive content and requires review.', sample_id: row.sample_id })
+    const key = duplicateKey(sanitized)
+    const previousLabel = seen.get(key)
+    if (previousLabel) { duplicateCount++; if (previousLabel !== mapping.trustguard_label) conflictingLabelCount++; issues.push({ code: previousLabel === mapping.trustguard_label ? 'DUPLICATE_SAMPLE' : 'CONFLICTING_DUPLICATE_LABEL', message: 'Duplicate content cannot cross dataset splits.', sample_id: row.sample_id }); continue }
+    seen.set(key, mapping.trustguard_label)
+    if (!mapping.include || mapping.confidence === 'UNCERTAIN' || mapping.trustguard_label === 'UNKNOWN_UNCERTAIN') { issues.push({ code: 'SAMPLE_EXCLUDED', message: 'Sample mapping is uncertain or excluded.', sample_id: row.sample_id }); continue }
+    const example: DatasetExample = { sample_id: row.sample_id, dataset_version: DATASET_VERSION, preprocessing_version: PREPROCESSING_VERSION, input_type: row.input_type ?? 'message', sanitized_text: sanitized, label: mapping.trustguard_label, label_source: metadata.provenance_status === 'VERIFIED' ? 'PUBLIC_DATASET' : 'UNVERIFIED', annotation_confidence: mapping.confidence === 'EXACT' ? 1 : 0.5, annotator_count: 0, disagreement: mapping.confidence !== 'EXACT', source_type: 'PUBLIC_DATASET', created_at: row.created_at ?? new Date(0).toISOString(), split: deterministicSplit(sanitized) }
+    const parsed = datasetExampleSchema.safeParse(example)
+    if (!parsed.success) { issues.push({ code: 'SCHEMA_INVALID', message: 'Imported sample failed governed schema validation.', sample_id: row.sample_id }); continue }
+    examples.push(parsed.data); trustguardLabelCounts[example.label]++
+  }
+  const splitCounts = { TRAIN: 0, VALIDATION: 0, TEST: 0 }
+  for (const example of examples) splitCounts[example.split]++
+  return { examples, report: { valid: issues.length === 0 && examples.length > 0, issues, totalSamples: rows.length, usableSamples: examples.length, excludedSamples: rows.length - examples.length, originalLabelCounts, trustguardLabelCounts, duplicateCount, conflictingLabelCount, splitCounts } }
+}
 
 export const FUTURE_BASELINE_EXPERIMENT = {
   name: 'TF-IDF + Logistic Regression',

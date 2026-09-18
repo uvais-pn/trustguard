@@ -1,0 +1,46 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { DATASET_VERSION, PREPROCESSING_VERSION, deterministicSplit, ingestGovernedDataset, validateLabelMapping, validateSourceMetadata } from '../lib/dataset-foundation.ts'
+
+const metadata = { dataset_name: 'Approved Demo Source', dataset_version: '1.0', publisher: 'Example Publisher', source_url: 'https://example.test/dataset', license: 'CC BY 4.0', license_url: 'https://creativecommons.org/licenses/by/4.0/', access_date: '2026-09-18T00:00:00.000Z', original_label_definitions: { phishing: 'Deceptive credential request' }, original_dataset_size: 2, transformation: 'Sanitized text and mapped labels.', label_mapping_notes: 'phishing maps exactly to PHISHING under the source definition.', known_limitations: 'Small approved fixture.', provenance_status: 'VERIFIED', approval_state: 'APPROVED_FOR_DEVELOPMENT' } as const
+const mappings = [{ original_label: 'phishing', trustguard_label: 'PHISHING', rationale: 'Source definition explicitly describes deceptive credential requests.', confidence: 'EXACT', include: true }] as const
+
+test('validates governed source metadata and label mappings', () => {
+  assert.equal(validateSourceMetadata(metadata).approval_state, 'APPROVED_FOR_DEVELOPMENT')
+  assert.equal(validateLabelMapping(mappings[0]).trustguard_label, 'PHISHING')
+})
+
+test('blocks missing provenance and unknown license', () => {
+  const result = ingestGovernedDataset([{ sample_id: 's1', text: 'Verify your account at https://example.test', original_label: 'phishing' }], { ...metadata, provenance_status: 'UNKNOWN', license: 'UNKNOWN', approval_state: 'PROVENANCE_PENDING' }, [...mappings])
+  assert.equal(result.report.valid, false)
+  assert.ok(result.report.issues.some((issue) => issue.code === 'PROVENANCE_NOT_VERIFIED'))
+  assert.ok(result.report.issues.some((issue) => issue.code === 'LICENSE_UNKNOWN'))
+})
+
+test('sanitizes content, maps labels, and assigns deterministic splits', () => {
+  const result = ingestGovernedDataset([{ sample_id: 's1', text: 'Your account is blocked. Send OTP 492831 to verify at https://example.test/?utm_source=x', original_label: 'phishing' }], metadata, [...mappings])
+  assert.equal(result.examples[0].dataset_version, DATASET_VERSION)
+  assert.equal(result.examples[0].preprocessing_version, PREPROCESSING_VERSION)
+  assert.match(result.examples[0].sanitized_text, /\[REDACTED\]/)
+  assert.doesNotMatch(result.examples[0].sanitized_text, /492831|utm_source/)
+  assert.equal(result.examples[0].split, deterministicSplit(result.examples[0].sanitized_text))
+})
+
+test('reports duplicate and conflicting labels without silently discarding the conflict', () => {
+  const result = ingestGovernedDataset([{ sample_id: 's1', text: 'Verify your account now', original_label: 'phishing' }, { sample_id: 's2', text: 'Verify your account now', original_label: 'credential' }], metadata, [...mappings, { original_label: 'credential', trustguard_label: 'CREDENTIAL_THEFT', rationale: 'Source definition says password request.', confidence: 'EXACT', include: true }])
+  assert.equal(result.report.duplicateCount, 1)
+  assert.equal(result.report.conflictingLabelCount, 1)
+  assert.ok(result.report.issues.some((issue) => issue.code === 'CONFLICTING_DUPLICATE_LABEL'))
+})
+
+test('rejects RULE_HEURISTIC as a governed imported label source', () => {
+  const result = ingestGovernedDataset([{ sample_id: 's1', text: 'Suspicious content', original_label: 'phishing', label_source: 'RULE_HEURISTIC' }], { ...metadata, provenance_status: 'VERIFIED' }, [...mappings])
+  assert.equal(result.examples.length, 0)
+  assert.ok(result.report.issues.some((issue) => issue.code === 'RULE_HEURISTIC_NOT_GROUND_TRUTH'))
+})
+
+test('does not allow unknown source labels to become silent classes', () => {
+  const result = ingestGovernedDataset([{ sample_id: 's1', text: 'Unclear content', original_label: 'spam' }], metadata, [...mappings])
+  assert.equal(result.examples.length, 0)
+  assert.ok(result.report.issues.some((issue) => issue.code === 'LABEL_MAPPING_MISSING'))
+})
