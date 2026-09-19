@@ -9,6 +9,16 @@ __v0_jsx-dev-runtime.ts
 # Environment variables
 .env*.local
 
+# Local/private ML artifacts
+/data/
+/datasets/
+/experiments/
+/models/
+*.jsonl
+*.parquet
+*.pkl
+*.joblib
+
 # Common ignores
 node_modules
 .next/

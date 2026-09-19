@@ -1,0 +1,6 @@
+# Isolated offline experiment dependencies; not used by the Next.js production bundle.
+numpy
+pandas
+scikit-learn
+# Optional evaluation visualizations:
+# matplotlib
