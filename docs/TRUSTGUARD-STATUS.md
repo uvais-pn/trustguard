@@ -675,3 +675,16 @@ This prototype remains intentionally bounded and is not a substitute for indepen
 - **Known limitations:** The knowledge base documents boundaries; it does not add detection, external verification, measured accuracy, customers, revenue, adoption, network telemetry, ML, or threat intelligence. Judge answers remain explanatory product documentation, not independent security certification.
 
 **Exact next gate:** STOP after v0.6.2. Do not automatically begin v0.6.3, business-model implementation, ML, threat intelligence, network detection, browser extension, mobile app, or production deployment.
+
+### v0.6.3 — Prototype Evaluation & Evidence
+
+- **Removed from normal product UX:** the v0.6.1 demo scenario registry, selector presentation, reset behavior, synthetic buttons, and demo-specific History guards. The deleted registry had no legitimate runtime purpose after this change. The normal flow starts with genuine empty/uncertain state and requires user input.
+- **Retained for judges:** the v0.6.2 Judge Questions and Capability Boundary layer remains a lightweight, separate information surface. It does not feed the risk engine or alter analysis.
+- **Controlled evaluation:** `lib/evaluation-framework.ts` defines synthetic, controlled cases with test input, expected indicators/actions/risk, actual output, pass/fail result, and evidence. The report includes version, date, population, category counts, failures, deterministic inconsistencies, methodology, and limitations.
+- **Evaluation categories:** fake jobs, phishing, credential/OTP, financial requests, benign content, uncertain content, controlled obfuscation, URL structure, recovery actions, and repeated deterministic consistency.
+- **Metrics actually measured:** controlled-case pass/fail, expected-vs-observed indicator coverage, expected-vs-observed recommendation coverage, uncertainty behavior, URL structural observations, and repeated-run consistency. These are prototype observations, not accuracy, production detection rates, calibrated probabilities, or real-world performance.
+- **Data boundary:** evaluation fixtures are synthetic and separate from private History. No training pipeline, ML model, external service, threat intelligence, network telemetry, malware analysis, or unsupported security capability was added.
+- **Known limitations:** OCR screenshot extraction is a runtime interaction and is not represented as a perfect automated benchmark here; controlled cases are small; failures require interpretation; URL analysis remains structural; no production accuracy claim is made; unsupported IP spoofing, ARP spoofing, MITM, DNS spoofing, network intrusion, malware, reputation, and global intelligence remain outside scope.
+- **Validation target:** run existing regressions, Judge Defense tests, evaluation tests, security/risk/AI tests, production build, `git diff --check`, and mobile/desktop browser verification before release.
+
+**Exact next gate:** STOP after v0.6.3. Do not automatically begin ML, network detection, threat intelligence, browser extension, mobile application, production deployment, or business implementation.
