@@ -645,3 +645,17 @@ This prototype remains intentionally bounded and is not a substitute for indepen
 - **Production impact:** This is a decision-flow UX hardening change only. Existing OCR, URL structural analysis, History, local Scam Intelligence, Pattern Recognition, recovery guidance, incident reports, demos, and optional AI behavior remain unchanged. No ML, network-security capability, threat intelligence, provider, or detection boundary was added.
 
 **Exact next gate:** STOP after v0.6.0. Do not automatically begin v0.6.1.
+
+### v0.6.1 — Demo Experience & Scenario System
+
+- **Demo architecture:** Added a single typed scenario registry in `lib/demo-scenarios.ts`, consumed by the existing checker and existing deterministic analysis engine. No duplicate risk logic was introduced.
+- **Available synthetic scenarios:** Fake Job Offer, Phishing URL, Credential / OTP Scam, Screenshot Scam, Uncertain Message, Benign Message, and Recovery Scenario.
+- **Scenario isolation:** Every registry item is explicitly synthetic and visibly marked `DEMO EXAMPLE`. Selecting or analyzing a demo does not write History, local Scam Intelligence, or training data. Demo reset clears only the current demo/result state and does not delete unrelated History or alter configuration.
+- **Recommended sequence:** Fake Job Offer → analyze → HIGH RISK → show actual evidence/actions/verification → select a recovery state; then briefly show Phishing URL, Screenshot Scam, and Uncertain Message. The core deterministic flow does not depend on AI or external services.
+- **Judge boundary:** The UI preserves that TRUSTGUARD uses deterministic, explainable risk analysis for submitted content and URLs with optional AI explanation; it does not perform network-level monitoring or trained ML classification.
+- **AI independence:** AI remains optional. If unavailable, the existing `AI UNAVAILABLE — RULE-BASED ANALYSIS SHOWN` state remains useful and truthful.
+- **Browser verification:** Scenario selector and reset were checked at 393 × 676 dark mode, with desktop verification at 1280 × 800. Demo labels, responsive controls, analysis result, and reset behavior were verified without horizontal overflow.
+- **Validation:** Existing 46 regression tests plus new demo scenario tests passed; dataset foundation, ingestion/governance, security foundation, risk engine, Scam Intelligence, Pattern Recognition, and AI contract suites remain passing. `git diff --check` and production build passed. TypeScript remains skipped by the existing Next.js configuration; no new TypeScript errors were introduced.
+- **Limitations:** Screenshot Scenario requires a user-selected synthetic image because no image asset is silently treated as OCR evidence. URL scenarios provide structural analysis only. Demo scenarios are not accuracy benchmarks, real incidents, threat intelligence, or external verification.
+
+**Exact next gate:** STOP after v0.6.1. Do not automatically begin v0.6.2.
