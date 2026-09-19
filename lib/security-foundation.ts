@@ -163,5 +163,5 @@ export function provenanceForLocalHistory() { return 'LOCAL_HISTORY' as const }
 export function provenanceForPatterns() { return 'PATTERN_RECOGNITION' as const }
 export function provenanceForAiExplanation() { return 'AI_EXPLANATION' as const }
 
-export const TRUSTGUARD_ARCHITECTURE = 'RULE_ENGINE + OWN_ML_MODEL → DECISION_SUPPORT → OPTIONAL_LLM_EXPLANATION'
+export const TRUSTGUARD_ARCHITECTURE = 'RULE_ENGINE → DECISION_SUPPORT → OPTIONAL_LLM_EXPLANATION; FUTURE_GOVERNED_ML_IS_SEPARATE'
 export const TRUSTGUARD_ML_STATUS = 'Interface and evaluation foundation only; no model is trained or used.'
