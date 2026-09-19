@@ -629,3 +629,19 @@ The final consistency pass found no dataset files, model files, secrets, generat
 #### Readiness and next decision
 
 This prototype remains intentionally bounded and is not a substitute for independent verification or professional cybersecurity infrastructure. Further development requires a deliberate new product/engineering gate. Stop after this final four-task-cycle gate; do not automatically acquire data, train ML, add network detection, add threat intelligence, add another AI provider, or begin v0.5.2.
+
+### v0.6.0 — User Decision Flow Hardening
+
+- **Canonical user journey:** Suspicious content → Pause → Analyze → Risk result → Why? → What should I do? → How do I verify? → Did I already act? → Recovery if necessary.
+- **Decision card:** The primary result now foregrounds LOW, MODERATE, HIGH, or UNCERTAIN state, the numeric score, and the explicit “Heuristic risk score — not a probability” qualification. The result is not presented as a guaranteed classification.
+- **Evidence hierarchy:** The first four actual extracted indicators are shown first with separate Observed evidence and Interpretation text. Detailed analysis remains available below the primary decision.
+- **Immediate actions:** Actions are derived from the existing analysis output and limited to the most relevant recommendations for the current result.
+- **Verification boundary:** Independent verification guidance is visible in the primary flow and explicitly states that TRUSTGUARD is not the final authority. Supplied links and contact details are not treated as trusted verification.
+- **Uncertainty:** Insufficient evidence remains UNCERTAIN and receives cautious verification and information-sharing guidance rather than a false low-risk result.
+- **Recovery integration:** Existing incident categories are connected directly through the “Did I already act?” disclosure; selected states reveal the existing recovery guidance without claiming guaranteed recovery.
+- **AI placement:** Rule-based analysis is labeled first. AI remains optional and secondary, with `AI UNAVAILABLE — RULE-BASED ANALYSIS SHOWN` preserved when unavailable.
+- **Mobile verification:** The decision flow was browser-checked at 393 × 676 in dark mode; no horizontal overflow was observed and the primary result, evidence, actions, verification, and recovery disclosure remain responsive.
+- **Test results:** Existing foundation, governance, security, risk-engine, Scam Intelligence, Pattern Recognition, and AI contract suites remained passing. New decision-flow tests cover high-risk actions/evidence, uncertainty, structural URL boundaries, and rule-based-first behavior. `git diff --check` and the production build passed. Next.js continues to skip TypeScript validation under the existing configuration; no new TypeScript errors were introduced.
+- **Production impact:** This is a decision-flow UX hardening change only. Existing OCR, URL structural analysis, History, local Scam Intelligence, Pattern Recognition, recovery guidance, incident reports, demos, and optional AI behavior remain unchanged. No ML, network-security capability, threat intelligence, provider, or detection boundary was added.
+
+**Exact next gate:** STOP after v0.6.0. Do not automatically begin v0.6.1.
