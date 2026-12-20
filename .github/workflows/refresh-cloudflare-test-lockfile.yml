@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - cloudflare-test
+    paths:
+      - package.json
+      - pnpm-workspace.yaml
 
 permissions:
   contents: write
